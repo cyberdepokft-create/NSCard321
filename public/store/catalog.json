@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:58:14.255Z",
+  "updatedAt": "2026-12-01T16:58:52.147Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-01T16:56:47.700Z",
+    "stockSyncedAt": "2026-12-01T16:58:47.873Z",
     "lockerMap": true,
     "vatRate": "27%",
     "invoiceAuto": false,
@@ -1199,34 +1199,6 @@
       "lang": "EN",
       "cardNo": "043/128",
       "rarity": "None",
-      "grade": "",
-      "ean": "",
-      "maxPerOrder": 0
-    },
-    {
-      "id": 2,
-      "category": "single",
-      "name": "Zapdos",
-      "set": "30th Celebration",
-      "line": "",
-      "description": "1db gyűjthető kártyalap",
-      "price": 749,
-      "oldPrice": null,
-      "stock": 0,
-      "availability": "in_stock",
-      "badge": "",
-      "flags": [
-        "home"
-      ],
-      "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@2edd0816fcf2ba42ecfcfef5e8979c1d6aba511d/public/store/images/2-mx0j1n0g-gzwk1c.png"
-      ],
-      "hidden": false,
-      "releaseDate": "",
-      "condition": "NM",
-      "lang": "EN",
-      "cardNo": "133/128",
-      "rarity": "Illustrator Rare",
       "grade": "",
       "ean": "",
       "maxPerOrder": 0
