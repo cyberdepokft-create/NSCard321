@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:59:35.003Z",
+  "updatedAt": "2026-12-01T16:59:39.758Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -884,32 +884,6 @@
       "condition": "NM",
       "lang": "EN",
       "cardNo": "060/132",
-      "rarity": "Double Rare",
-      "grade": "",
-      "ean": "",
-      "maxPerOrder": 0
-    },
-    {
-      "id": 14,
-      "category": "single",
-      "name": "Mega Manectric ex",
-      "set": "Mega Evolution",
-      "line": "",
-      "description": "1db gyűjthető kártya",
-      "price": 249,
-      "oldPrice": null,
-      "stock": 0,
-      "availability": "in_stock",
-      "badge": "",
-      "flags": [],
-      "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@bcd004f8ffb10636f7567ac02e7c7b03d82819b0/public/store/images/14-mx0qse73-duxgvb.png"
-      ],
-      "hidden": false,
-      "releaseDate": "",
-      "condition": "NM",
-      "lang": "EN",
-      "cardNo": "050/132",
       "rarity": "Double Rare",
       "grade": "",
       "ean": "",
