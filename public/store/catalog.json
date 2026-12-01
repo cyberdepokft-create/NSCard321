@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:23:18.768Z",
+  "updatedAt": "2026-12-01T00:23:26.448Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -45,16 +45,16 @@
     "giftWrapPrice": 0,
     "categories": [
       {
-        "value": "tinek",
-        "label": "Tin",
+        "value": "booster",
+        "label": "Booster Pack",
         "hidden": false,
         "color": "",
         "image": "",
         "desc": ""
       },
       {
-        "value": "booster",
-        "label": "Booster Pack",
+        "value": "tinek",
+        "label": "Tin",
         "hidden": false,
         "color": "",
         "image": "",
