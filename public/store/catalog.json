@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T23:36:07.924Z",
+  "updatedAt": "2026-12-01T23:36:53.989Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -31,9 +31,9 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-01T23:35:50.175Z",
+    "stockSyncedAt": "2026-12-01T23:36:49.996Z",
     "lockerMap": true,
-    "vatRate": "27%",
+    "vatRate": "AAM",
     "invoiceAuto": false,
     "invoiceElectronic": true,
     "invoiceSend": true,
