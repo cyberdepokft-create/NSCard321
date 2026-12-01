@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:23:02.897Z",
+  "updatedAt": "2026-12-01T00:23:18.768Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-01T00:22:18.257Z",
+    "stockSyncedAt": "2026-12-01T00:23:18.280Z",
     "lockerMap": true,
     "vatRate": "27%",
     "invoiceAuto": false,
@@ -45,16 +45,16 @@
     "giftWrapPrice": 0,
     "categories": [
       {
-        "value": "booster",
-        "label": "Booster Pack",
+        "value": "tinek",
+        "label": "Tin",
         "hidden": false,
         "color": "",
         "image": "",
         "desc": ""
       },
       {
-        "value": "tinek",
-        "label": "Tin",
+        "value": "booster",
+        "label": "Booster Pack",
         "hidden": false,
         "color": "",
         "image": "",
