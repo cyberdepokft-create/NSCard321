@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T17:01:29.986Z",
+  "updatedAt": "2026-12-01T17:01:39.036Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -624,32 +624,6 @@
       "grade": "",
       "ean": "",
       "maxPerOrder": 5
-    },
-    {
-      "id": 15,
-      "category": "single",
-      "name": "Mega Gardevoir ex",
-      "set": "Mega Evolution",
-      "line": "",
-      "description": "1db gyűjthető kártya",
-      "price": 249,
-      "oldPrice": null,
-      "stock": 0,
-      "availability": "in_stock",
-      "badge": "",
-      "flags": [],
-      "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@0bfa9916b6a8784957609a43368ef380578ab44e/public/store/images/15-mx0quqv9-z2i9s5.png"
-      ],
-      "hidden": false,
-      "releaseDate": "",
-      "condition": "NM",
-      "lang": "EN",
-      "cardNo": "060/132",
-      "rarity": "Double Rare",
-      "grade": "",
-      "ean": "",
-      "maxPerOrder": 0
     },
     {
       "id": 6,
