@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:18:19.462Z",
+  "updatedAt": "2026-12-01T00:18:31.067Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -564,7 +564,7 @@
       "description": "1db gyűjthető kártya",
       "price": 349,
       "oldPrice": null,
-      "stock": 1,
+      "stock": 0,
       "availability": "in_stock",
       "badge": "",
       "flags": [
