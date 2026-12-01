@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:23:26.448Z",
+  "updatedAt": "2026-12-01T00:25:24.211Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -103,6 +103,14 @@
       {
         "value": "accessories",
         "label": "Kiegészítők",
+        "hidden": false,
+        "color": "",
+        "image": "",
+        "desc": ""
+      },
+      {
+        "value": "booster-bundle",
+        "label": "Booster Bundle",
         "hidden": false,
         "color": "",
         "image": "",
