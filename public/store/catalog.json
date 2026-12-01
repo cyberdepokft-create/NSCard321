@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T22:59:39.682Z",
+  "updatedAt": "2026-12-01T22:59:50.534Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -580,7 +580,7 @@
       "description": "1db Pitch Black Booster Pack",
       "price": 2290,
       "oldPrice": null,
-      "stock": 36,
+      "stock": 35,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
