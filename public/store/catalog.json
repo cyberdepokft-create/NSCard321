@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:58:57.441Z",
+  "updatedAt": "2026-12-01T16:59:05.910Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -1040,32 +1040,6 @@
       "condition": "NM",
       "lang": "EN",
       "cardNo": "045/086",
-      "rarity": "Double Rare",
-      "grade": "",
-      "ean": "",
-      "maxPerOrder": 0
-    },
-    {
-      "id": 8,
-      "category": "single",
-      "name": "Whimsicott ex",
-      "set": "White Flare",
-      "line": "",
-      "description": "1db gyűjthető kártyalap",
-      "price": 249,
-      "oldPrice": null,
-      "stock": 0,
-      "availability": "in_stock",
-      "badge": "",
-      "flags": [],
-      "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@426610c8e70aad7904e20125b6e4ac96ab539348/public/store/images/8-mx0qajes-vnawds.png"
-      ],
-      "hidden": false,
-      "releaseDate": "",
-      "condition": "NM",
-      "lang": "EN",
-      "cardNo": "005/086",
       "rarity": "Double Rare",
       "grade": "",
       "ean": "",
