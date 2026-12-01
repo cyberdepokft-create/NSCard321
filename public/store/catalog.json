@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:42:08.146Z",
+  "updatedAt": "2026-12-01T00:43:13.493Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-01T00:41:47.269Z",
+    "stockSyncedAt": "2026-12-01T00:42:47.252Z",
     "lockerMap": true,
     "vatRate": "27%",
     "invoiceAuto": false,
@@ -413,7 +413,7 @@
       "name": "Ascended Heroes Bundle",
       "set": "Ascended Heroes",
       "line": "",
-      "description": "6db Ascended Heroes Booster Pack",
+      "description": "6db Ascended Heroes booster csomag (csomagonként 10 kártya)",
       "price": 32000,
       "oldPrice": null,
       "stock": 10,
