@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:57:32.015Z",
+  "updatedAt": "2026-12-01T16:57:46.087Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -552,7 +552,7 @@
       "set": "Perfect Order",
       "line": "",
       "description": "1db Perfect Order Booster",
-      "price": 1890,
+      "price": 1990,
       "oldPrice": null,
       "stock": 36,
       "availability": "in_stock",
