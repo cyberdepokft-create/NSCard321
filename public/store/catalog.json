@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:56:54.492Z",
+  "updatedAt": "2026-12-01T16:57:16.767Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -498,7 +498,7 @@
       "set": "Scarlet & Violet",
       "line": "",
       "description": "1db Scarlet & Violet Booster",
-      "price": 3290,
+      "price": 3100,
       "oldPrice": null,
       "stock": 36,
       "availability": "in_stock",
