@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:22:53.867Z",
+  "updatedAt": "2026-12-01T00:23:02.897Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -46,7 +46,7 @@
     "categories": [
       {
         "value": "booster",
-        "label": "Booster pack",
+        "label": "Booster Pack",
         "hidden": false,
         "color": "",
         "image": "",
