@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:40:49.425Z",
+  "updatedAt": "2026-12-01T00:42:08.146Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-01T00:40:47.267Z",
+    "stockSyncedAt": "2026-12-01T00:41:47.269Z",
     "lockerMap": true,
     "vatRate": "27%",
     "invoiceAuto": false,
@@ -439,7 +439,7 @@
       "name": "Destined Rivals Booster",
       "set": "Destined Rivals",
       "line": "",
-      "description": "1db Destined Rivals Booster",
+      "description": "1db Destined Rivals booster csomag (csomagonként 10 kártya)",
       "price": 3590,
       "oldPrice": null,
       "stock": 36,
