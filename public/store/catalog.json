@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T17:02:05.610Z",
+  "updatedAt": "2026-12-01T17:02:16.617Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -416,7 +416,7 @@
       "set": "Ascended Heroes",
       "line": "",
       "description": "6db Ascended Heroes booster csomag (csomagonként 10 kártya)",
-      "price": 32000,
+      "price": 31990,
       "oldPrice": null,
       "stock": 10,
       "availability": "in_stock",
