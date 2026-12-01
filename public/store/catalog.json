@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T22:59:24.206Z",
+  "updatedAt": "2026-12-01T22:59:30.569Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -526,7 +526,7 @@
       "description": "1db Surging Sparks Booster",
       "price": 3490,
       "oldPrice": null,
-      "stock": 36,
+      "stock": 35,
       "availability": "in_stock",
       "badge": "",
       "flags": [
