@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T00:48:27.754Z",
+  "updatedAt": "2026-12-01T00:48:40.760Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -421,7 +421,9 @@
       "stock": 10,
       "availability": "in_stock",
       "badge": "",
-      "flags": [],
+      "flags": [
+        "home"
+      ],
       "images": [
         "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@67ae2587ec47a78d02200c3e1ff93fdefc6f926d/public/store/images/32-mx3yp7jb-q2tu8h.png"
       ],
