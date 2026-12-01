@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T22:59:09.799Z",
+  "updatedAt": "2026-12-01T22:59:16.843Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -474,7 +474,7 @@
       "description": "1db Mega Evolution Booster",
       "price": 3260,
       "oldPrice": null,
-      "stock": 36,
+      "stock": 35,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
