@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:57:56.051Z",
+  "updatedAt": "2026-12-01T16:58:14.255Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -604,7 +604,7 @@
       "set": "Twilight Masquerade Booster",
       "line": "",
       "description": "1db Twilight Masquerade Booster Pack",
-      "price": 3990,
+      "price": 3970,
       "oldPrice": null,
       "stock": 36,
       "availability": "in_stock",
