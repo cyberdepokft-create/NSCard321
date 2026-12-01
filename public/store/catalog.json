@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T22:59:56.780Z",
+  "updatedAt": "2026-12-01T23:23:32.834Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-01T22:58:42.076Z",
+    "stockSyncedAt": "2026-12-01T23:23:07.313Z",
     "lockerMap": true,
     "vatRate": "27%",
     "invoiceAuto": false,
@@ -381,6 +381,32 @@
     }
   },
   "products": [
+    {
+      "id": 34,
+      "category": "mysteri",
+      "name": "Teszt",
+      "set": "teszt",
+      "line": "Teszt",
+      "description": "Teszt",
+      "price": 500,
+      "oldPrice": null,
+      "stock": 1,
+      "availability": "in_stock",
+      "badge": "",
+      "flags": [],
+      "images": [
+        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@7a0e5ad170f75f5fd34a6b5f997135e3bb1b4687/public/store/images/34-mx5bp7q8-51djbo.png"
+      ],
+      "hidden": false,
+      "releaseDate": "",
+      "condition": "",
+      "lang": "",
+      "cardNo": "",
+      "rarity": "",
+      "grade": "",
+      "ean": "",
+      "maxPerOrder": 0
+    },
     {
       "id": 33,
       "category": "tinek",
