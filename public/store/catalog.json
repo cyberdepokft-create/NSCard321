@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-01T16:58:52.147Z",
+  "updatedAt": "2026-12-01T16:58:57.441Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -1173,32 +1173,6 @@
       "lang": "EN",
       "cardNo": "003/086",
       "rarity": "Double Rare",
-      "grade": "",
-      "ean": "",
-      "maxPerOrder": 0
-    },
-    {
-      "id": 3,
-      "category": "single",
-      "name": "Pikachu",
-      "set": "30th Celebration",
-      "line": "",
-      "description": "1db gyűjthető kártyalap",
-      "price": 249,
-      "oldPrice": null,
-      "stock": 0,
-      "availability": "in_stock",
-      "badge": "",
-      "flags": [],
-      "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@3b2ed2dc74a5d6aed7edac25f16a9f62b389f032/public/store/images/3-mx0jiz8g-0a74xb.png"
-      ],
-      "hidden": false,
-      "releaseDate": "",
-      "condition": "NM",
-      "lang": "EN",
-      "cardNo": "043/128",
-      "rarity": "None",
       "grade": "",
       "ean": "",
       "maxPerOrder": 0
