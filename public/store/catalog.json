@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T01:50:45.038Z",
+  "updatedAt": "2026-12-02T01:52:45.948Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -25,13 +25,13 @@
     "codFee": 0,
     "lowStock": 3,
     "companyName": "Markovics Norbert E.V.",
-    "companyAddress": "2471 Baracska Rákóczi Utca 23",
+    "companyAddress": "2471 Baracska Rákóczi utca 23",
     "taxNumber": "92589898-1-27",
     "regNumber": "63126109",
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-02T01:47:59.102Z",
+    "stockSyncedAt": "2026-12-02T01:51:58.845Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
