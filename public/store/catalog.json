@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T00:04:20.871Z",
+  "updatedAt": "2026-12-02T00:49:34.406Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -14,7 +14,7 @@
     "shipHome": true,
     "shippingHome": 2500,
     "shipLocker": true,
-    "shippingLocker": 2500,
+    "shippingLocker": 1590,
     "shipPickup": true,
     "shippingPickup": 0,
     "pickupAddress": "Baracska",
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-02T00:03:29.090Z",
+    "stockSyncedAt": "2026-12-02T00:49:19.687Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
