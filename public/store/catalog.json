@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T01:50:33.779Z",
+  "updatedAt": "2026-12-02T01:50:45.038Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -127,6 +127,9 @@
       },
       "szallitas": {
         "body": "## Szállítási módokt\n- Házhozszállítás futárral: 2500 Ft, várható kézbesítés [1–3] munkanap.\n- Csomagautomata: 1490, várható kézbesítés [1–3] munkanap.\n- Személyes átvétel: Ingyenes, Baracskán előre egyeztetett időpontban.\nA pontos címet és időpontot a rendelés visszaigazolása után egyeztetésü\n\n## Fizetési módok\n- Banki átutalás: az utalási adatokat a visszaigazoló e-mailben küldjük.\n- Utánvét: fizetés a csomag átvételekor.\n\n## Elállás és visszaküldés\nA termék átvételétől számított 14 napon belül indoklás nélkül elállhatsz. Írj a infonscard@gmail.com címre, és küldd vissza a bontatlan terméket."
+      },
+      "rolunk": {
+        "body": "Az NSCard mögött szenvedélyes Pokémon-rajongók és gyűjtők állnak, akik már 8 éves tapasztalattal mozognak a gyűjtögetős kártyák világában. Webáruházunkat 2026-ban azzal a céllal indítottuk el, hogy ezt a közel egy évtizedes rutint a hazai gyűjtők és játékosok szolgálatába állítsuk, és egy olyan megbízható hazai bázist teremtsünk, ahol kompromisszumok nélkül juthatsz hozzá a legújabb kiegészítőkhöz és szettekhez.\nGyűjtőként pontosan tudjuk, milyen érzés egy ritka lapot húzni, de azt is, milyen bosszantó, ha egy bontatlan termék sérült sarokkal érkezik meg. Az NSCardnál minden csomagot úgy kezelünk, mintha a saját gyűjteményünkbe szánnánk – legyen szó egyetlen booster csomagról vagy egy teljes Booster Boxról.\n\nAmit vállalunk\n\n• 100% eredeti, bontatlan termékek: Kizárólag hivatalos, ellenőrzött forrásból származó, gyári fóliás (sealed) termékeket árulunk – nálunk garantáltan nincsenek mérlegelt vagy visszazárt csomagok.\n• Gyűjtőbarát, gondos csomagolás: Minden rendelést extra védelemmel (buborékfóliával, merevítéssel és erős dobozban) adunk fel, hogy a dobozok és a kártyák tökéletes, gyűjtői állapotban (mint condition) érkezzenek meg hozzád.\n• 8 év tapasztalat és gyors ügyfélszolgálat: A raktáron lévő termékeket villámgyorsan útnak indítjuk, és ha bármilyen kérdésed van egy szettel, kiegészítővel vagy a rendeléseddel kapcsolatban, szakértői segítséggel és rövid időn belül válaszolunk."
       }
     },
     "faq": [],
