@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T02:13:49.356Z",
+  "updatedAt": "2026-12-02T02:13:58.552Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -319,7 +319,7 @@
       "fontBody": "dmsans",
       "displayScale": 100,
       "radius": "rounded",
-      "buttons": "pill",
+      "buttons": "square",
       "cards": "glass",
       "colsDesktop": 4,
       "colsMobile": 2,
