@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T21:00:18.216Z",
+  "updatedAt": "2026-12-02T21:01:02.546Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -412,7 +412,7 @@
       "description": "2 db Prismatic Evolutions booster csomag (csomagonként 10 kártya)\n 1 db csillogó Eevee érme (8 lehetséges változat egyikében)\n 1 db gyűjtői art kártya (a dobozon látható Pokémon grafikájával)\n 1 db fém tárolódoboz (8 különböző Eevee evolúciós dizájn egyikével: Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon, Glaceon vagy Sylveon)",
       "price": 11990,
       "oldPrice": null,
-      "stock": 8,
+      "stock": 9,
       "availability": "in_stock",
       "badge": "",
       "flags": [
