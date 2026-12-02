@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T00:49:34.406Z",
+  "updatedAt": "2026-12-02T00:51:58.276Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -17,7 +17,7 @@
     "shippingLocker": 1590,
     "shipPickup": true,
     "shippingPickup": 0,
-    "pickupAddress": "Baracska",
+    "pickupAddress": "Baracska ( Előre egyeztetett időpontban)",
     "freeShippingFrom": 30000,
     "payCard": true,
     "payTransfer": true,
@@ -31,7 +31,7 @@
     "dispatchCutoff": 14,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-02T00:49:19.687Z",
+    "stockSyncedAt": "2026-12-02T00:51:19.904Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
