@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-02T01:45:34.973Z",
+  "updatedAt": "2026-12-02T01:45:45.418Z",
   "updatedBy": "NS Card admin",
   "settings": {
     "shopName": "NS Card",
@@ -126,7 +126,7 @@
         "body": "## Adatkezelő\nMarkovics Norbert E.V. · 2471 Baracska Rákóczi utca 2 · infonscard@gmail.com\n\n## Milyen adatokat kezelünk?\n- Rendeléskor: név, e-mail cím, telefonszám, szállítási cím vagy csomagautomata, megjegyzés.\n- Kapcsolatfelvételkor: név, e-mail cím, üzenet.\n- A böngésződ helyi tárhelyén (nem sütiként): kosár, kedvencek, megnézett termékek. Ezek nem jutnak el hozzánk.\n\n## Az adatkezelés célja és jogalapja\nA rendelés teljesítése és a kapcsolattartás – szerződés teljesítése (GDPR 6. cikk (1) b)). A számlázás – jogi kötelezettség (GDPR 6. cikk (1) c)).\n\n## Meddig őrizzük az adatokat?\nA rendelési adatokat [a szerződés teljesítéséig és az elévülési időig (5 év)], a számviteli bizonylatokat 8 évig.\n\n## Kik férhetnek hozzá az adatokhoz?\n- Tárhely: Cloudflare, Inc.\n- Kártyás fizetés esetén: Stripe Payments Europe Ltd.\n- Kiszállítás: [futárszolgálat neve]\n- E-mail szolgáltató: [szolgáltató neve]\n\n## A jogaid\nKérhetsz tájékoztatást, helyesbítést, törlést, az adatkezelés korlátozását és adathordozhatóságot, valamint tiltakozhatsz. Kérésedet a infonscard@gmail.com címre küldd. Panasszal a Nemzeti Adatvédelmi és Információszabadság Hatósághoz (NAIH, [link](https://naih.hu)) fordulhatsz."
       },
       "szallitas": {
-        "body": "## Szállítási módokt\n- Házhozszállítás futárral: 2500 Ft, várható kézbesítés [1–3] munkanap.\n- Csomagautomata: 1490, várható kézbesítés [1–3] munkanap.\n- Személyes átvétel: Baracsk\n\n## Fizetési módok\n- Banki átutalás: az utalási adatokat a visszaigazoló e-mailben küldjük.\n- Utánvét: fizetés a csomag átvételekor.\n\n## Elállás és visszaküldés\nA termék átvételétől számított 14 napon belül indoklás nélkül elállhatsz. Írj a infonscard@gmail.com címre, és küldd vissza a bontatlan terméket."
+        "body": "## Szállítási módokt\n- Házhozszállítás futárral: 2500 Ft, várható kézbesítés [1–3] munkanap.\n- Csomagautomata: 1490, várható kézbesítés [1–3] munkanap.\n- Személyes átvétel: Baracskán lőree\n\n## Fizetési módok\n- Banki átutalás: az utalási adatokat a visszaigazoló e-mailben küldjük.\n- Utánvét: fizetés a csomag átvételekor.\n\n## Elállás és visszaküldés\nA termék átvételétől számított 14 napon belül indoklás nélkül elállhatsz. Írj a infonscard@gmail.com címre, és küldd vissza a bontatlan terméket."
       }
     },
     "faq": [],
