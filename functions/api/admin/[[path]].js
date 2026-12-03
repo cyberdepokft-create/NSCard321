@@ -84,7 +84,10 @@ async function githubProxy(request, env, rest) {
     else {
       const b = await readJson(request, 60 * 1024 * 1024);
       if (!b || typeof b.content !== "string" || !b.content) return json({ error: "Hiányzó tartalom." }, 400);
-      body = JSON.stringify({ message: clean(b.message, 200) || "Admin módosítás", content: b.content, branch: cfg.branch, ...(b.sha ? { sha: clean(b.sha, 64) } : {}) });
+      let content = b.content;
+      /* régebbi (még be nem frissített) admin lap ne törölje az általa nem ismert beállításokat */
+      if (path === cfg.path) content = await keepUnknownSettings(target, cfg, env, content).catch(() => content);
+      body = JSON.stringify({ message: clean(b.message, 200) || "Admin módosítás", content, branch: cfg.branch, ...(b.sha ? { sha: clean(b.sha, 64) } : {}) });
     }
   } else return json({ error: "Nem támogatott művelet." }, 400);
   const res = await fetch(target, {
@@ -103,6 +106,22 @@ async function backupState(env, s) {
   if (!DB) return { db: false };
   const today = budapestNow().day;
   return { db: true, on: s.backupDaily !== false, mail: mailReady(env), to: shopEmail(env, s), last: await metaGet(DB, "backup:last"), error: await metaGet(DB, "backup:error"), today: await metaGet(DB, `backup:${today}`) };
+}
+
+const b64ToText = b64 => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, "")), c => c.charCodeAt(0)));
+const textToB64 = text => { const bytes = new TextEncoder().encode(text); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+/* Ha a beküldött katalógusból hiányzik egy beállítás, ami a GitHubon lévőben megvan (pl. egy régi, nyitva felejtett
+ * admin lap még nem ismeri az új mezőt), azt megtartjuk. Szándékos törlés nincs: az admin mindig minden ismert kulcsot elküld. */
+async function keepUnknownSettings(target, cfg, env, contentB64) {
+  const incoming = JSON.parse(b64ToText(contentB64));
+  if (!incoming?.settings || typeof incoming.settings !== "object") return contentB64;
+  const res = await fetch(`${target}?ref=${encodeURIComponent(cfg.branch)}`, { headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "nscard-webshop" } });
+  if (!res.ok) return contentB64;
+  const current = JSON.parse(await res.text());
+  const missing = Object.keys(current?.settings || {}).filter(k => !(k in incoming.settings));
+  if (!missing.length) return contentB64;
+  for (const k of missing) incoming.settings[k] = current.settings[k];
+  return textToB64(JSON.stringify(incoming, null, 2));
 }
 
 export async function onRequest({ request, env, params }) {

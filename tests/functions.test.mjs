@@ -358,6 +358,26 @@ const decodePart = (raw, type) => {
   r = await call(AD, "onRequest", req("/api/admin/github/contents/public/store/images/1-a.webp", { method: "PUT", headers: S, body: { message: "Kép", content: "AAAA", branch: "evil", sha: "abc123" } }), { path: ["github", "contents", "public", "store", "images", "1-a.webp"] });
   assert.equal(r.status, 200); last = calls.at(-1);
   assert.equal(last.init.method, "PUT"); assert.deepEqual(JSON.parse(last.init.body), { message: "Kép", content: "AAAA", branch: "main", sha: "abc123" });
+  // régi admin lap nem törölheti az általa nem ismert beállítást (pl. bulkDeals)
+  {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (input, init = {}) => {
+      const url = typeof input === "string" ? input : input.url;
+      if (url === "https://api.github.com/repos/o/r/contents/public/store/catalog.json?ref=main" && /raw/.test(init.headers?.Accept || "")) {
+        calls.push({ url, init });
+        return new Response(JSON.stringify({ updatedAt: "x", settings: { shopName: "NS Card", bulkDeals: [{ category: "booster", minQty: 10, percent: 10, active: true }], loyaltyPercent: 5 }, products: [] }));
+      }
+      return realFetch(input, init);
+    };
+    const sentCat = { updatedAt: "y", settings: { shopName: "Árvíztűrő NS Card", loyaltyPercent: 0 }, products: [{ id: 1, name: "Tükörfúrógép" }] };
+    r = await call(AD, "onRequest", req("/api/admin/github/contents/public/store/catalog.json", { method: "PUT", headers: S, body: { message: "Katalógus", content: Buffer.from(JSON.stringify(sentCat)).toString("base64"), sha: "s1" } }), { path: ["github", "contents", "public", "store", "catalog.json"] });
+    assert.equal(r.status, 200);
+    const put = JSON.parse(calls.at(-1).init.body);
+    const got = JSON.parse(Buffer.from(put.content, "base64").toString("utf8"));
+    assert.equal(got.settings.shopName, "Árvíztűrő NS Card"); assert.equal(got.settings.loyaltyPercent, 0, "amit elküldött, az marad");
+    assert.equal(got.settings.bulkDeals[0].minQty, 10, "a hiányzó kulcs megmarad"); assert.equal(got.products[0].name, "Tükörfúrógép"); assert.equal(put.sha, "s1");
+    globalThis.fetch = realFetch;
+  }
   const before = calls.length;
   for (const path of [["github", "contents", "functions", "api", "x.js"], ["github", "contents", "public", "store", "..", "..", "functions", "x.js"], ["github", "contents", "public", "index.html"]]) {
     r = await call(AD, "onRequest", req("/api/admin/" + path.join("/"), { method: "PUT", headers: S, body: { content: "AAAA" } }), { path });
