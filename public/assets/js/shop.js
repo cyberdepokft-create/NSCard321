@@ -617,7 +617,9 @@
     if (fn) {
       const on = !!N.live.features?.db;
       if (on && !fn.dataset.ready) { fn.dataset.ready = "1"; fn.innerHTML = `<p>${esc(t("news.title"))}</p>${newsFormHTML("footer", true)}`; }
-      fn.hidden = !on;
+      /* a kezdőlapon már van nagy hírlevél sáv: ott a láblécben nem kell még egy */
+      const band = $("#hirlevel");
+      fn.hidden = !on || !!(band && sectionOn("newsletter"));
     }
     const ml = $("[data-menu-extra]");
     if (ml) ml.innerHTML = (s.posts || []).some(x => x.published) ? `<a href="/blog">Cikkek és útmutatók</a>` : "";

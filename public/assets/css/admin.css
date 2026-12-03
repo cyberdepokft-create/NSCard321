@@ -975,3 +975,9 @@ em.ok { font-style: normal; color: var(--clover); }
 @media (max-width: 1100px) { [data-bd-add].cp-add { grid-template-columns: 1fr 1fr; } }
 .backup-tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin: 12px 0 4px; }
 .backup-tools .muted { font-size: .9rem; }
+
+/* iPhone/iPad: 16 px alatti mezőnél a Safari ránagyít gépeléskor – az adminban is minden mező legalább 16 px */
+@media (max-width: 1024px), (pointer: coarse) {
+  body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), body select, body textarea, body textarea.code-area, body .page-body { font-size: 16px; }
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
