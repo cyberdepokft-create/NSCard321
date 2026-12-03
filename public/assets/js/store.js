@@ -76,7 +76,11 @@
     szamlazzPrefix: "",
     analyticsToken: "",
     giftWrap: false,
-    giftWrapPrice: 0
+    giftWrapPrice: 0,
+    backupDaily: true,
+    loyaltyPercent: 5,
+    loyaltyDays: 60,
+    loyaltyMinOrder: 0
   });
 
   /* Single kártyák állapota és nyelve */
@@ -219,6 +223,9 @@
     if (!s.shipHome && !s.shipLocker && !s.shipPickup) s.shipHome = true;
     s.categories = sanitizeCategories(r.categories);
     s.coupons = sanitizeCoupons(r.coupons);
+    s.bulkDeals = sanitizeBulkDeals(r.bulkDeals);
+    s.loyaltyPercent = Math.min(50, s.loyaltyPercent);
+    s.loyaltyDays = Math.min(730, Math.max(7, s.loyaltyDays || 60));
     s.pages = sanitizePages(r.pages);
     s.faq = sanitizeFaq(r.faq);
     s.dispatchCutoff = Math.min(23, Math.max(0, s.dispatchCutoff));
@@ -292,6 +299,38 @@
   }
   function sanitizeFaq(raw) {
     return (Array.isArray(raw) ? raw : []).slice(0, 24).map(x => ({ q: String(x?.q || "").trim().slice(0, 160), a: String(x?.a || "").trim().slice(0, 1200) })).filter(x => x.q && x.a);
+  }
+  /* mennyiségi kedvezmény: [{ category ("" = bármi), minQty, percent, active }] */
+  function sanitizeBulkDeals(raw) {
+    const out = [];
+    for (const d of Array.isArray(raw) ? raw.slice(0, 12) : []) {
+      const minQty = Math.min(999, int(d?.minQty)), percent = Math.min(50, int(d?.percent));
+      if (minQty < 2 || percent < 1) continue;
+      out.push({ category: String(d?.category || "").trim().toLowerCase().slice(0, 40), minQty, percent, active: d?.active !== false });
+    }
+    return out;
+  }
+  /* ugyanaz a számítás, mint a szerveren (lib/orders.js bulkDealsFor): lines = [{ id, category, price, qty }] */
+  function bulkDealsFor(lines, packIds = [], st = settings()) {
+    const deals = (st.bulkDeals || []).filter(d => d.active);
+    const hit = deals.filter(d => lines.filter(l => !d.category || l.category === d.category).reduce((a, l) => a + l.qty, 0) >= d.minQty);
+    const packed = new Set((packIds || []).map(Number));
+    const groups = new Map();
+    for (const l of lines) {
+      const best = hit.filter(d => !d.category || l.category === d.category).sort((a, b) => b.percent - a.percent)[0];
+      if (!best) continue;
+      const base = l.price * l.qty - (packed.has(Number(l.id)) ? l.price : 0);
+      if (base > 0) groups.set(best, (groups.get(best) || 0) + base);
+    }
+    const out = [];
+    for (const [d, base] of groups) {
+      const amount = Math.round(base * d.percent / 100);
+      if (amount) out.push({ label: `${d.category ? categoryLabel(d.category) : "Bármely termék"} ${d.minQty}+ db`, percent: d.percent, amount, category: d.category });
+    }
+    /* a következő elérhető akció (kosár ösztönző): „még 3 db és −10%” */
+    const next = deals.filter(d => !hit.includes(d)).map(d => ({ d, have: lines.filter(l => !d.category || l.category === d.category).reduce((a, l) => a + l.qty, 0) }))
+      .filter(x => x.have > 0).sort((a, b) => (a.d.minQty - a.have) - (b.d.minQty - b.have))[0];
+    return { discount: out.reduce((a, d) => a + d.amount, 0), deals: out, next: next ? { ...next.d, missing: next.d.minQty - next.have, label: next.d.category ? categoryLabel(next.d.category) : "termék" } : null };
   }
   function couponDiscount(coupon, subtotal) {
     if (!coupon || !subtotal) return 0;
@@ -841,7 +880,7 @@
     FONTS, PRESETS, SECTION_LIST, THEME_DEFAULTS, TEXT_GROUPS, TEXT_DEFAULTS,
     t, sanitizeTheme, sanitizeTexts, themeVars, applyTheme, setPreview,
     categoryMeta, CAT_TINTS, sanitizeFaq, CONDITIONS, LANGS, sanitizePosts, sanitizeReleases, isPreorder, rating, fmtDate, fetchLive,
-    get live() { return live; }, INFO_PAGES, sanitizeCoupons, sanitizePages, couponDiscount, findCoupon, mdToHtml, favorites, recent,
+    get live() { return live; }, INFO_PAGES, sanitizeCoupons, sanitizeBulkDeals, bulkDealsFor, sanitizePages, couponDiscount, findCoupon, mdToHtml, favorites, recent,
     store, clone, fmtFt, esc, int, categoryLabel, categories, imageUrl, slugify,
     sanitizeProduct, sanitizeCatalog, sanitizeSettings, sanitizeCategories, sanitizePayload, buildPayload,
     normalizeRemote, rawUrl, resolveRemote, setLocalRemote, fetchWithTimeout, fetchPublished,

@@ -166,7 +166,12 @@ assert.equal(r.status, 200); assert.equal(r.data.order.data.invoiceError, undefi
 
 // 7/b. csomagbontás: a kihúzott 3 termék együtt 5% kedvezménnyel – a végösszegben és a számlán is
 catalog.settings.vatRate = "27%";
+// a kedvezmény csak a szerver által kiadott (napi) húzással jár: token nélkül nincs
+const PT = "PACKTOKENTESZT000001";
+await env.DB.prepare("INSERT INTO pack_draws (id, ip, day, ids, created_at) VALUES (?, ?, ?, ?, ?)").bind(PT, "teszt", "2026-12-03", "3,1,2", new Date().toISOString()).run();
 r = await call("functions/api/orders.js", "onRequestPost", req("/api/orders", { method: "POST", body: { items: [{ id: 1, qty: 1 }, { id: 2, qty: 1 }, { id: 3, qty: 2 }], customer, shipping: "home", pay: "transfer", pack: [3, 1, 2] } }));
+assert.equal(r.data.total, 500 + 2490 + 6990 * 2 + 2500);
+r = await call("functions/api/orders.js", "onRequestPost", req("/api/orders", { method: "POST", body: { items: [{ id: 1, qty: 1 }, { id: 2, qty: 1 }, { id: 3, qty: 2 }], customer, shipping: "home", pay: "transfer", pack: [3, 1, 2], packToken: PT } }));
 assert.equal(r.status, 200, JSON.stringify(r.data));
 assert.equal(r.data.total, 500 + 2490 + 6990 * 2 - Math.round((500 + 2490 + 6990) * 0.05) + 2500); // a kedvezmény termékenként egy darabra jár
 const o4 = r.data.id;
@@ -175,6 +180,9 @@ assert.equal(r.data.order.data.packDiscount, 499); assert.deepEqual(r.data.order
 it = items(sent.at(-1).xml);
 assert.ok(it.some(i => i.megnevezes === "Csomagbontás kedvezmény (5%)" && i.bruttoErtek === "-499"));
 assert.equal(it.reduce((a, i) => a + Number(i.bruttoErtek), 0), r.data.order.total);
+// ugyanaz a húzás másodszor már nem ad kedvezményt
+r = await call("functions/api/orders.js", "onRequestPost", req("/api/orders", { method: "POST", body: { items: [{ id: 1, qty: 1 }, { id: 2, qty: 1 }, { id: 3, qty: 1 }], customer, shipping: "home", pay: "transfer", pack: [3, 1, 2], packToken: PT } }));
+assert.equal(r.data.total, 500 + 2490 + 6990 + 2500);
 // csak 2 egyezik, vagy ugyanaz a termék háromszor: nincs kedvezmény
 r = await call("functions/api/orders.js", "onRequestPost", req("/api/orders", { method: "POST", body: { items: [{ id: 1, qty: 1 }, { id: 2, qty: 1 }], customer, shipping: "home", pay: "transfer", pack: [1, 2, 3] } }));
 assert.equal(r.data.total, 500 + 2490 + 2500);

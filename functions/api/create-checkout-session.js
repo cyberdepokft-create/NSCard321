@@ -5,6 +5,7 @@ import { json, readJson, loadCatalog, originOf, absUrl, clientIp } from "../../l
 import { getDb, rateLimit } from "../../lib/db.js";
 import { priceOrder, sanitizeCustomer, validateCustomer, insertOrder, availableMap, saveOrder, setStatus } from "../../lib/orders.js";
 import { stripe } from "../../lib/stripe.js";
+import { prepareExtras, claimExtras, finalizeExtras, releaseTag } from "../../lib/extras.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.STRIPE_SECRET_KEY) return json({ error: "A kártyás fizetés nincs beállítva (hiányzó STRIPE_SECRET_KEY)." }, 503);
@@ -17,7 +18,9 @@ export async function onRequestPost({ request, env }) {
   const settings = catalog.settings || {};
   if (settings.payCard !== true) return json({ error: "A kártyás fizetés jelenleg nem elérhető." }, 403);
   const sold = DB ? await availableMap(DB, catalog) : {};
-  const priced = priceOrder(catalog, { ...body, pay: "card" }, sold);
+  const extra = await prepareExtras(DB, body);
+  if (extra.error) return json({ error: extra.error, coupon: true }, 409);
+  const priced = priceOrder(catalog, { ...body, pay: "card" }, sold, extra);
   if (!priced.ok) return json({ error: priced.error, productId: priced.productId, left: priced.left }, priced.status);
   const customer = sanitizeCustomer(body.customer, priced.method);
   if (DB) { const bad = validateCustomer(customer, priced.method); if (bad) return json({ error: bad }, 400); }
@@ -47,9 +50,9 @@ export async function onRequestPost({ request, env }) {
     params.append(`line_items[${n}][quantity]`, "1");
     n++;
   }
-  const off = priced.discount + (priced.packDiscount || 0);
+  const off = priced.discount + (priced.packDiscount || 0) + (priced.bulkDiscount || 0);
   if (off > 0) {
-    const label = [priced.discount > 0 ? `Kupon ${priced.coupon}` : "", priced.packDiscount ? "Csomag -5%" : ""].filter(Boolean).join(" + ");
+    const label = [priced.discount > 0 ? `Kupon ${priced.coupon}` : "", priced.packDiscount ? "Csomag -5%" : "", priced.bulkDiscount ? "Mennyiségi" : ""].filter(Boolean).join(" + ");
     const cp = new URLSearchParams({ amount_off: String(off * 100), currency: "huf", duration: "once", max_redemptions: "1", name: label.slice(0, 40) });
     const cr = await stripe(env, "/coupons", { method: "POST", params: cp });
     if (!cr.ok || !cr.data.id) return json({ error: cr.data?.error?.message || "A kupon nem alkalmazható a kártyás fizetésnél." }, 502);
@@ -57,7 +60,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   let order = null;
-  if (DB) order = await insertOrder(DB, priced, customer, { status: "pending_payment" });
+  if (DB) {
+    const claim = await claimExtras(DB, priced, body);
+    if (claim.error) return json({ error: claim.error, packGone: !!claim.packGone, coupon: !claim.packGone }, 409);
+    try { order = await insertOrder(DB, priced, customer, { status: "pending_payment" }); }
+    catch (e) { await releaseTag(DB, claim.tag); throw e; }
+    await finalizeExtras(DB, claim, order.id);
+  }
 
   params.append("mode", "payment");
   params.append("locale", "hu");
@@ -72,7 +81,8 @@ export async function onRequestPost({ request, env }) {
   const meta = {
     order_id: order?.id || "", name: customer.name, phone: customer.phone, shipping: priced.methodLabel,
     address: priced.method === "locker" ? customer.locker : priced.method === "pickup" ? "" : `${customer.zip} ${customer.city}, ${customer.address}`,
-    note: customer.note, coupon: priced.coupon, pack: priced.pack?.length ? `${priced.pack.join(",")} (-${priced.packDiscount} Ft)` : ""
+    note: customer.note, coupon: priced.coupon, pack: priced.pack?.length ? `${priced.pack.join(",")} (-${priced.packDiscount} Ft)` : "",
+    bulk: priced.bulkDiscount ? `-${priced.bulkDiscount} Ft` : ""
   };
   for (const [k, v] of Object.entries(meta)) if (v) params.append(`metadata[${k}]`, String(v).slice(0, 480));
 

@@ -969,3 +969,9 @@ em.ok { font-style: normal; color: var(--clover); }
 .notice.warn { border-color: color-mix(in srgb, #ffd23f 45%, transparent); background: rgba(255, 210, 63, .07); }
 .test-mail { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
 .test-mail .input { flex: 1 1 220px; min-width: 0; }
+
+/* mennyiségi kedvezmény, mentés (5.5) */
+[data-bd-add].cp-add { grid-template-columns: 1.4fr 1fr 1fr auto; }
+@media (max-width: 1100px) { [data-bd-add].cp-add { grid-template-columns: 1fr 1fr; } }
+.backup-tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin: 12px 0 4px; }
+.backup-tools .muted { font-size: .9rem; }

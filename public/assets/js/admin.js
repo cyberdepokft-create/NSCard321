@@ -362,27 +362,98 @@
     for (const rx of r || []) if (!out.some(x => x[key] === rx[key]) && !(b && bm.has(rx[key]))) out.push(rx);
     return out;
   }
-  function mergeCatalog(base, remote, draft) {
+  /* Mezőszintű összefésülés: ha ugyanazt a terméket ketten módosították, mindkettő változtatása megmarad
+   * (pl. az egyik a készletet, a másik az árat írta át). Ugyanannál a mezőnél a saját (piszkozat) érték nyer. */
+  function mergeProduct(b, r, d, conflicts) {
+    if (!b || same(r, b)) return d;
+    if (same(d, b)) return r;
+    const out = {};
+    for (const k of new Set([...Object.keys(r), ...Object.keys(d)])) {
+      if (same(d[k], b[k])) out[k] = r[k];
+      else { out[k] = d[k]; if (!same(r[k], b[k]) && !same(r[k], d[k])) conflicts?.add(d.name || r.name); }
+    }
+    return out;
+  }
+  function mergeCatalog(base, remote, draft, report = { changed: new Set(), conflicts: new Set(), renumbered: [] }) {
     const bp = base ? new Map(base.products.map(x => [x.id, x])) : null;
     const rp = new Map(remote.products.map(x => [x.id, x]));
+    if (bp) {
+      for (const rx of remote.products) if (!same(rx, bp.get(rx.id))) report.changed.add(rx.name);
+      for (const bx of base.products) if (!rp.has(bx.id)) report.changed.add(bx.name);
+    }
     const products = [];
+    let tmp = 0;
     for (const x of draft.products) {
       const rx = rp.get(x.id), bx = bp?.get(x.id);
-      if (rx) products.push(bp && bx && same(x, bx) ? rx : x);
+      /* két helyen egyszerre felvett új termék ugyanazzal az azonosítóval: mindkettő megmarad, a sajátunk új számot kap */
+      if (rx && bp && !bx && !same(x, rx)) { products.push({ ...x, id: --tmp, _renum: true }); continue; }
+      if (rx) products.push(bp ? mergeProduct(bx, rx, x, report.conflicts) : x);
       else if (!bp || !bx || !same(x, bx)) products.push(x);
     }
     for (const rx of remote.products) if (!products.some(x => x.id === rx.id) && !(bp && bp.has(rx.id))) products.push(rx);
+    let max = products.reduce((m, p) => Math.max(m, p.id), 0);
+    for (const p of products) if (p._renum) { delete p._renum; p.id = ++max; report.renumbered.push(p.name); }
     const settings = {};
     const keys = new Set([...Object.keys(remote.settings || {}), ...Object.keys(draft.settings || {})]);
     for (const k of keys) {
       const d = draft.settings?.[k], r = remote.settings?.[k], b = base?.settings?.[k];
+      if (base && !same(r, b) && k !== "stockSyncedAt") report.changed.add(k === "posts" ? "blog" : k === "releases" ? "megjelenések" : "beállítások");
       if (k === "posts") settings[k] = mergeLists(base?.settings?.posts, r, d, "slug");
       else if (k === "releases") settings[k] = mergeLists(base?.settings?.releases, r, d, "id");
       else if (k === "stockSyncedAt") settings[k] = r ?? d;
       else if (base) settings[k] = same(d, b) ? r : d;
       else settings[k] = isEmpty(d) && !isEmpty(r) ? r : d === undefined ? r : d;
     }
-    return { products, settings };
+    return { products, settings, report };
+  }
+  const listNames = (set, n = 3) => { const a = [...set]; return a.length ? a.slice(0, n).join(", ") + (a.length > n ? ` és még ${a.length - n}` : "") : ""; };
+  function mergeToast(report, prefix = "A bolt közben máshonnan is frissült") {
+    const parts = [];
+    if (report.changed.size) parts.push(`${prefix}: ${listNames(report.changed)}.`);
+    else parts.push(`${prefix}.`);
+    if (report.conflicts.size) parts.push(`Ugyanazt a mezőt ketten írtátok át itt: ${listNames(report.conflicts)} – a te változatod maradt, ellenőrizd.`);
+    if (report.renumbered.length) parts.push(`Új termék ütközés miatt átszámozva: ${listNames(new Set(report.renumbered))}.`);
+    toast(parts.join(" "), report.conflicts.size > 0);
+  }
+
+  /* a GitHubon lévő katalógus friss olvasása (cache nélkül), sha-val a biztonságos íráshoz */
+  async function fetchRemote() {
+    const g = state.gh;
+    const cur = await gh(`/contents/${encPath(g.path)}?ref=${encodeURIComponent(g.branch)}&t=${Date.now()}`, { allow404: true });
+    if (!cur) return { remote: null, sha: undefined };
+    let text = "";
+    if (cur.content) text = new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\s/g, "")), c => c.charCodeAt(0)));
+    else if (cur.download_url) text = await (await fetch(`${cur.download_url}?t=${Date.now()}`, { cache: "no-store" })).text();
+    let remote = null;
+    try { remote = text ? N.sanitizePayload(JSON.parse(text)) : null; } catch {}
+    return { remote, sha: cur.sha };
+  }
+
+  /* élő figyelés: ha más (pl. a másik admin) közben publikált, átvesszük – a nem publikált saját módosítások megmaradnak */
+  let lastRemoteCheck = 0;
+  async function checkRemote({ force = false } = {}) {
+    if (!hasAuth() || state.publishing || !state.live || state.live.source !== "remote") return;
+    if (!force && (document.hidden || Date.now() - lastRemoteCheck < 15000)) return;
+    lastRemoteCheck = Date.now();
+    let res;
+    try { res = await fetchRemote(); } catch { return; }
+    const remote = res.remote;
+    if (state.publishing || !remote?.updatedAt || !state.live?.updatedAt || remote.updatedAt === state.live.updatedAt) return;
+    if (Date.parse(remote.updatedAt) < Date.parse(state.live.updatedAt)) return;
+    const base = { products: state.live.products, settings: state.live.settings };
+    const dirty = isDirty();
+    const merged = mergeCatalog(base, remote, dirty ? state.draft : base);
+    state.live = { products: remote.products, settings: remote.settings, updatedAt: remote.updatedAt, source: "remote" };
+    state.draft = dirty ? (N.sanitizePayload(merged) || state.draft) : N.clone({ products: remote.products, settings: remote.settings });
+    N.store.set(N.KEYS.published, { version: N.VERSION, updatedAt: remote.updatedAt, products: remote.products, settings: remote.settings });
+    if (dirty) saveDraft({ quiet: true }); else N.store.del(N.KEYS.draft);
+    if (state.edit?.id && merged.report.changed.has(byId(state.edit.id)?.name)) toast("A most szerkesztett terméket közben máshol is módosították. Mentéskor csak az általad átírt mezők íródnak felül.", true);
+    else mergeToast(merged.report, "Frissítve – közben más is módosított");
+    const typing = document.activeElement?.matches?.("input, textarea, select, [contenteditable]") || !!$(".settings.changed");
+    const safeView = ["attekintes", "termekek", "kategoriak", "publikalas"].includes(state.view);
+    if (typing || state.edit || !safeView) { renderStatus(); state.renderPending = true; }
+    else renderAll();
+    if (dirty && state.gh.autoPublish) { clearTimeout(publishTimer); publishTimer = setTimeout(() => publish({ auto: true }), 1200); }
   }
 
   async function loadLive() {
@@ -486,20 +557,32 @@
         setProgress(`Képek feltöltése (${done}/${pending.length})`, 5 + Math.round(done / pending.length * 75));
       }
       setProgress("Katalógus mentése", 85);
-      /* ha a bolt közben máshonnan frissült, előbb összefésülünk, hogy ne írjuk felül a másik változtatást */
-      try {
-        const cur = await gh(`/contents/${encPath(g.path)}?ref=${encodeURIComponent(g.branch)}`, { allow404: true });
-        if (cur?.content) {
-          const remote = N.sanitizePayload(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\s/g, "")), c => c.charCodeAt(0)))));
-          if (remote?.updatedAt && state.live?.updatedAt && remote.updatedAt !== state.live.updatedAt) {
-            state.draft = N.sanitizePayload(mergeCatalog({ products: state.live.products, settings: state.live.settings }, remote, state.draft)) || state.draft;
-            toast("A bolt közben máshonnan is frissült – a változtatásokat összefésültük.");
-          }
-        }
-      } catch (e) { if (e.status === 401) throw e; }
       const before = state.live?.products || [];
-      const payload = N.buildPayload(state.draft.products, state.draft.settings, { updatedBy: "NS Card admin" });
-      await putFile(g.path, b64FromString(JSON.stringify(payload, null, 2)), `Katalógus frissítése – ${new Date().toLocaleString("hu-HU")}`);
+      /* ha a bolt közben máshonnan frissült, előbb összefésülünk, hogy ne írjuk felül a másik változtatást;
+       * az írás a beolvasott sha-hoz kötött, így ha közben más publikált (409), újra összefésülünk és újrapróbáljuk */
+      let payload;
+      for (let attempt = 0; ; attempt++) {
+        let cur = { remote: null, sha: undefined };
+        try { cur = await fetchRemote(); } catch (e) { if (e.status === 401) throw e; }
+        const remote = cur.remote;
+        if (remote?.updatedAt && state.live?.updatedAt && remote.updatedAt !== state.live.updatedAt) {
+          const merged = mergeCatalog({ products: state.live.products, settings: state.live.settings }, remote, state.draft);
+          state.draft = N.sanitizePayload(merged) || state.draft;
+          state.live = { products: remote.products, settings: remote.settings, updatedAt: remote.updatedAt, source: "remote" };
+          mergeToast(merged.report, "A bolt közben máshonnan is frissült – összefésültük");
+        }
+        payload = N.buildPayload(state.draft.products, state.draft.settings, { updatedBy: state.server?.user || "NS Card admin" });
+        try {
+          await gh(`/contents/${encPath(g.path)}`, {
+            method: "PUT",
+            body: JSON.stringify({ message: `Katalógus frissítése – ${new Date().toLocaleString("hu-HU")}`, content: b64FromString(JSON.stringify(payload, null, 2)), branch: g.branch, ...(cur.sha ? { sha: cur.sha } : {}) })
+          });
+          break;
+        } catch (e) {
+          if ((e.status === 409 || e.status === 422) && attempt < 3) { setProgress("Összefésülés a friss változattal", 88); await new Promise(r => setTimeout(r, 400 + attempt * 600)); continue; }
+          throw e;
+        }
+      }
       state.live = { products: N.clone(payload.products), settings: N.clone(payload.settings), updatedAt: payload.updatedAt, source: "remote" };
       state.draft = N.clone({ products: payload.products, settings: payload.settings });
       N.store.del(N.KEYS.draft);
@@ -537,6 +620,7 @@
     toggleMore(false);
     if (location.hash.slice(1) !== view) history.replaceState(null, "", `#${view}`);
     state.view = view;
+    state.renderPending = false;
     $$("[data-view]").forEach(s => { s.hidden = s.dataset.view !== view; });
     $$("[data-view-link]").forEach(a => { if (a.dataset.viewLink === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     $("[data-view-title]").textContent = VIEWS[view];
@@ -871,7 +955,11 @@
       if (el.type === "checkbox") el.checked = !!v; else el.value = v;
     }
     $("[data-settings-note]").textContent = "";
+    f.classList.remove("changed");
+    state.settingsInit = readSettingsForm(f);
     renderCoupons();
+    renderBulk();
+    renderBackup();
     renderStripe();
     window.NSCAdminOps?.renderIntegrations();
   }
@@ -906,15 +994,23 @@
     box.innerHTML = `<div class="st-head"><b>Stripe</b><span style="display:flex;gap:8px;align-items:center">${head}<button class="btn btn-ghost btn-sm" type="button" data-stripe-recheck>Újraellenőrzés</button></span></div>${body}`;
   }
 
-  function onSettingsSubmit(e) {
-    e.preventDefault();
-    const f = e.currentTarget;
+  function readSettingsForm(f) {
     const raw = {};
     for (const k of Object.keys(N.DEFAULT_SETTINGS)) {
       const el = f.elements[k];
       if (!el) continue;
-      raw[k] = el.type === "checkbox" ? el.checked : el.value;
+      raw[k] = el instanceof RadioNodeList ? el.value : el.type === "checkbox" ? el.checked : el.value;
     }
+    return raw;
+  }
+
+  function onSettingsSubmit(e) {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const raw = readSettingsForm(f);
+    /* csak az itt átírt mezők: amit közben máshonnan módosítottak (és itt nem nyúltál hozzá), megmarad */
+    const init = state.settingsInit || {};
+    for (const k of Object.keys(raw)) if (k in init && String(raw[k]) === String(init[k]) && k in state.draft.settings) raw[k] = state.draft.settings[k];
     if (raw.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.email)) {
       f.elements.email.setAttribute("aria-invalid", "true");
       f.elements.email.focus();
@@ -933,6 +1029,7 @@
     raw.texts = state.draft.settings.texts;
     raw.theme = state.draft.settings.theme;
     raw.coupons = state.draft.settings.coupons;
+    raw.bulkDeals = state.draft.settings.bulkDeals;
     raw.pages = state.draft.settings.pages;
     raw.faq = state.draft.settings.faq;
     raw.posts = state.draft.settings.posts;
@@ -1142,6 +1239,7 @@
       if (!ok) return;
     }
     state.edit = null;
+    if (state.renderPending) { state.renderPending = false; setTimeout(renderAll, 0); }
     $("[data-editor]").classList.remove("open");
     $("[data-scrim]").classList.remove("open");
     document.body.classList.remove("lock");
@@ -1251,7 +1349,14 @@
     if (first) { f.elements[first]?.focus(); return; }
     const isNew = !state.edit.id;
     const id = state.edit.id || nextId();
-    const product = N.sanitizeProduct({ ...raw, id });
+    /* meglévő terméknél csak az itt átírt mezők kerülnek a piszkozatba – amit közben más módosított, megmarad */
+    const cur = !isNew ? byId(id) : null;
+    let product;
+    if (cur) {
+      const init = JSON.parse(state.edit.initial || "{}");
+      const changed = Object.fromEntries(Object.entries(raw).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(init[k])));
+      product = N.sanitizeProduct({ ...cur, ...changed, id });
+    } else product = N.sanitizeProduct({ ...raw, id });
     if (isNew) state.draft.products.unshift(product);
     else state.draft.products = products().map(p => p.id === id ? product : p);
     if (!product.images.length) toast("Mentve, de a terméknek még nincs képe.", true);
@@ -1434,6 +1539,45 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
         <label class="toggle compact"><input type="checkbox" data-cp-active="${i}" ${c.active ? "checked" : ""}><span class="switch"></span><span class="sr-only">Aktív</span></label>
         <button class="icon-btn danger-hover" type="button" data-cp-del="${i}" aria-label="${esc(c.code)} törlése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>`).join("") : '<p class="muted">Még nincs kuponkód.</p>';
+  }
+  /* --- mennyiségi kedvezmény --- */
+  function renderBulk() {
+    const rows = $("[data-bd-rows]");
+    if (!rows) return;
+    const list = state.draft.settings.bulkDeals || [];
+    const sel = $("[data-bd-cats]");
+    if (sel) { const cur = sel.value; sel.innerHTML = `<option value="">Bármely termék</option>` + cats().map(c => `<option value="${esc(c.value)}">${esc(c.label)}</option>`).join(""); sel.value = cur || (cats().some(c => c.value === "booster") ? "booster" : ""); }
+    $("[data-bd-count]").textContent = list.length ? `${list.filter(d => d.active).length} aktív / ${list.length}` : "";
+    rows.innerHTML = list.length ? list.map((d, i) => `
+      <div class="cp-row${d.active ? "" : " off"}">
+        <code class="cp-code">−${d.percent}%</code>
+        <span class="cp-desc"><b>${d.minQty} db ${esc(d.category ? catLabel(d.category) : "bármely termék")}</b><small>együtt, vegyesen is</small></span>
+        <label class="toggle compact"><input type="checkbox" data-bd-active="${i}" ${d.active ? "checked" : ""}><span class="switch"></span><span class="sr-only">Aktív</span></label>
+        <button class="icon-btn danger-hover" type="button" data-bd-del="${i}" aria-label="Akció törlése"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>`).join("") : '<p class="muted">Nincs mennyiségi akció.</p>';
+  }
+  function addBulk(form) {
+    const minQty = Number(form.minQty.value) || 0, percent = Number(form.percent.value) || 0;
+    if (minQty < 2) { toast("Legalább 2 darabtól adható mennyiségi kedvezmény.", true); form.minQty.focus(); return; }
+    if (percent < 1 || percent > 50) { toast("A kedvezmény 1 és 50% között legyen.", true); form.percent.focus(); return; }
+    const list = state.draft.settings.bulkDeals || [];
+    if (list.some(d => d.category === form.category.value && d.minQty === minQty)) { toast("Ilyen akció már van.", true); return; }
+    state.draft.settings.bulkDeals = N.sanitizeBulkDeals([...list, { category: form.category.value, minQty, percent, active: true }]).sort((a, b) => a.category.localeCompare(b.category) || a.minQty - b.minQty);
+    form.minQty.value = ""; form.percent.value = "";
+    saveDraft();
+    renderBulk();
+    toast("Akció hozzáadva.");
+  }
+  /* --- biztonsági mentés --- */
+  async function renderBackup() {
+    const el = $("[data-backup-state]");
+    if (!el) return;
+    try {
+      const b = await api("backup-state");
+      const when = iso => { try { return new Date(iso).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch { return iso; } };
+      el.textContent = !b.db ? "Nincs adatbázis." : !b.mail ? "Az e-mail küldés nincs beállítva – a letöltés így is működik." : b.last ? `Utolsó mentés: ${when(b.last)} → ${b.to}` : `Még nem ment ki mentés. Címzett: ${b.to || "–"}`;
+      if (b.error && (!b.last || b.error.slice(0, 24) > b.last)) el.textContent += ` · Utolsó hiba: ${b.error.slice(25, 140)}`;
+    } catch (e) { el.textContent = e.local ? "Csak a Cloudflare-en futó boltban érhető el." : e.message; }
   }
   function addCoupon(form) {
     const code = String(form.code.value || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
@@ -1753,6 +1897,41 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
     });
     $$('input[name="pg-view"]').forEach(r => r.addEventListener("change", () => { $("[data-page-split]").dataset.view = r.value; }));
     $("[data-cp-add]")?.addEventListener("submit", e => { e.preventDefault(); addCoupon(e.currentTarget); });
+    $("[data-bd-add]")?.addEventListener("submit", e => { e.preventDefault(); addBulk(e.currentTarget); });
+    $("[data-bd-rows]")?.addEventListener("change", e => {
+      const i = e.target.dataset.bdActive;
+      if (i === undefined) return;
+      state.draft.settings.bulkDeals[Number(i)].active = e.target.checked;
+      saveDraft(); renderBulk();
+    });
+    $("[data-bd-rows]")?.addEventListener("click", async e => {
+      const b = e.target.closest("[data-bd-del]");
+      if (!b) return;
+      const list = state.draft.settings.bulkDeals;
+      const d = list[Number(b.dataset.bdDel)];
+      if (!d || !await confirmDialog({ title: "Akció törlése", text: `Biztosan törlöd: ${d.minQty} db → −${d.percent}%?` })) return;
+      state.draft.settings.bulkDeals = list.filter(x => x !== d);
+      saveDraft(); renderBulk();
+    });
+    $("[data-backup-download]")?.addEventListener("click", async e => {
+      const b = e.currentTarget; b.disabled = true;
+      try {
+        const res = await api("backup", { raw: true });
+        const blob = await res.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `nscard-mentes-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (err) { toast(err.message, true); }
+      b.disabled = false;
+    });
+    $("[data-backup-send]")?.addEventListener("click", async e => {
+      const b = e.currentTarget; b.disabled = true;
+      try { const r = await api("backup", { method: "POST" }); toast(`Mentés elküldve: ${r.to}`); renderBackup(); }
+      catch (err) { toast(err.message, true); }
+      b.disabled = false;
+    });
     $("[data-stripe-box]")?.addEventListener("click", e => { if (e.target.closest("[data-stripe-recheck]")) renderStripe(true); });
     $("[data-settings-form]")?.elements.payCard?.addEventListener("change", () => renderStripe());
     $("#cp-type")?.addEventListener("change", e => {
@@ -2064,6 +2243,12 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
     if (hasAuth()) syncStock();
     window.NSCAdminOps?.start();
     if (state.merged && isDirty()) setTimeout(() => toast("A bolt közben frissült – a nem publikált módosításaidat összefésültük a friss változattal."), 600);
+    /* élő figyelés: percenként (és amikor visszaváltasz erre a lapra) megnézzük, publikált-e közben más */
+    if (!state.remoteTimer) {
+      state.remoteTimer = setInterval(() => checkRemote(), 60000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) checkRemote(); });
+      window.addEventListener("focus", () => checkRemote());
+    }
     if (hasAuth()) verifyGh().then(() => { renderGhPill(); if (state.view === "attekintes") renderDashboard(); });
     else state.ghState = "none";
   }

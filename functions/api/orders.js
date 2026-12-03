@@ -5,6 +5,7 @@ import { json, readJson, loadCatalog, clientIp, originOf } from "../../lib/core.
 import { getDb, rateLimit } from "../../lib/db.js";
 import { priceOrder, sanitizeCustomer, validateCustomer, insertOrder, availableMap } from "../../lib/orders.js";
 import { sendOrderMails } from "../../lib/flow.js";
+import { prepareExtras, claimExtras, finalizeExtras, releaseTag } from "../../lib/extras.js";
 import { mailReady } from "../../lib/mail.js";
 
 export async function onRequestPost({ request, env }) {
@@ -19,19 +20,26 @@ export async function onRequestPost({ request, env }) {
   const catalog = await loadCatalog(request, env, { fresh: true });
   const s = catalog.settings || {};
   const sold = await availableMap(DB, catalog);
-  const priced = priceOrder(catalog, body, sold);
+  const extra = await prepareExtras(DB, body);
+  if (extra.error) return json({ error: extra.error, coupon: true }, 409);
+  const priced = priceOrder(catalog, body, sold, extra);
   if (!priced.ok) return json({ error: priced.error, productId: priced.productId, left: priced.left }, priced.status);
   const customer = sanitizeCustomer(body.customer, priced.method);
   const bad = validateCustomer(customer, priced.method);
   if (bad) return json({ error: bad }, 400);
 
-  const o = await insertOrder(DB, priced, customer, { status: "new" });
+  const claim = await claimExtras(DB, priced, body);
+  if (claim.error) return json({ error: claim.error, packGone: !!claim.packGone, coupon: !claim.packGone }, 409);
+  let o;
+  try { o = await insertOrder(DB, priced, customer, { status: "new" }); }
+  catch (e) { await releaseTag(DB, claim.tag); throw e; }
+  await finalizeExtras(DB, claim, o.id);
   const full = { id: o.id, createdAt: o.createdAt, status: o.status, paid: false, email: customer.email, data: o.data };
   try { await sendOrderMails(DB, env, s, originOf(request), full); } catch {}
   return json({
     ok: true, id: o.id, total: priced.total, pay: priced.pay, method: priced.method, preorder: priced.preorder,
     emailed: !!full.data.emailed?.customer, mail: mailReady(env), bankDetails: priced.pay === "transfer" ? String(s.bankDetails || "") : "",
-    token: o.data.token, gift: priced.gift
+    token: o.data.token, gift: priced.gift, packDiscount: priced.packDiscount, bulkDiscount: priced.bulkDiscount
   });
 }
 

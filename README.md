@@ -126,3 +126,13 @@ Mentés után: Deployments → Retry deployment. Az adminban: Beállítások →
 - A Számlázz.hu számla PDF-je az admin rendelés adatlapjáról letölthető.
 - A Számla Agent külön díjas szolgáltatás (a #free csomag mellett is használható), a havi díj az API-val kiállított számlák számától függ.
 - Kód: `lib/szamlazz.js` (Számla Agent), `lib/invoicing.js` (számlázó választás). Teszt: `node tests/szamlazz.test.mjs`.
+
+### 5.5: biztonság, mentés, kedvezmények
+- **Ütközésvédelem az adminban:** ha ketten szerkesztenek egyszerre, a módosítások mezőszinten fésülődnek össze (az egyik a készletet, a másik az árat írja át → mindkettő megmarad). Két egyszerre felvett új termék nem írja felül egymást (a második új számot kap). A katalógus írása a beolvasott verzióhoz kötött; ha közben más publikált (409), automatikusan újra összefésül és újrapróbál. Az admin percenként (és amikor visszaváltasz a lapra) megnézi, publikált-e más, és átveszi.
+- **Riasztás e-mailben** a bolt címére: nem készült el a számla, fizetés érkezett lemondott/lejárt rendelésre, eltérő befizetett összeg, a Stripe értesítés feldolgozása elakadt (ilyenkor 500-at ad, a Stripe újraküldi). Ugyanarról 6 óránként legfeljebb egy levél. Kód: `lib/alerts.js`.
+- **Napi mentés:** a nap első látogatója (02:00 után) a háttérben elküldi a rendelések, üzenetek, vélemények, feliratkozók és hűségkuponok JSON mentését e-mail mellékletként (csak ha változott valami). Admin → Beállítások → Biztonsági mentés: kikapcsolás, letöltés, azonnali küldés. Kód: `lib/backup.js`. Visszaállításhoz a D1 Time Travel is használható.
+- **Mennyiségi kedvezmény** (`settings.bulkDeals`): kategóriánként (vagy bármire) X darabtól Y%, vegyesen is. Termékoldalon, kosárban („még 2 db, és −10%”), pénztárban, Stripe-on, számlán és levélben is megjelenik. A csomagbontásban már kedvezményes darabok nem kapnak még egyet.
+- **Napi kedvezményes csomagbontás:** a húzást a szerver végzi (`/api/pack`), IP-nként naponta az első húzás kap tokent; az 5% csak ezzel a tokennel, egyszer váltható be (lemondáskor felszabadul). A húzás 1080×1080-as képként megosztható.
+- **Hűségkupon:** az első feladáskor/teljesítéskor személyes, egyszer használható `HUSEG-XXXXXX` kód megy ki a levélben (alapból 5%, 60 nap; Beállítások → Hűségkupon, 0% = ki). Csak a kapott e-mail címmel érvényes (`/api/coupon`), lemondáskor visszakerül.
+- **GYIK:** ha az adminban nincs saját lista, a beállításokból (díjak, fizetés, feladás, akciók, hűségkupon, átvétel) automatikusan áll össze.
+- Teszt: `node tests/functions.test.mjs`, `node tests/szamlazz.test.mjs`, `node tests/merge.test.mjs`.

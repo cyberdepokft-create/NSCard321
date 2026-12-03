@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/assets/css/admin.css?v=5.4.1">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=5.5.0">
 </head>
 <body>
   <!-- Belépés -->
@@ -181,7 +181,7 @@
             </div>
           </div>
           <nav class="jump" aria-label="Ugrás a beállításokhoz" data-jump>
-            <a href="#s-bolt">Bolt</a><a href="#s-ceg">Cég</a><a href="#s-szallitas">Szállítás</a><a href="#s-fizetes">Fizetés</a><a href="#s-szamla">Számlázás</a><a href="#s-ajandek">Ajándék</a><a href="#kuponok">Kuponok</a><a href="#integraciok">Bekötés</a>
+            <a href="#s-bolt">Bolt</a><a href="#s-ceg">Cég</a><a href="#s-szallitas">Szállítás</a><a href="#s-fizetes">Fizetés</a><a href="#s-szamla">Számlázás</a><a href="#s-ajandek">Ajándék</a><a href="#kuponok">Kuponok</a><a href="#akciok">Mennyiségi kedvezmény</a><a href="#s-huseg">Hűségkupon</a><a href="#s-mentes">Mentés</a><a href="#integraciok">Bekötés</a>
           </nav>
           <form class="settings" data-settings-form novalidate>
             <div class="card" id="s-bolt">
@@ -271,6 +271,21 @@
               <label class="toggle"><input type="checkbox" name="giftWrap"><span class="switch"></span><span><strong>Ajándékcsomagolás a pénztárban</strong><small>A vásárló bejelölheti, és üzenetet írhat az ajándékkártyára. Árcédula nélkül csomagolod.</small></span></label>
               <div class="form-grid three"><div class="field"><label for="s-giftWrapPrice">Díja</label><div class="unit-input"><input class="input" id="s-giftWrapPrice" name="giftWrapPrice" type="number" min="0" step="10" inputmode="numeric"><span>Ft</span></div><span class="hint">0 = ingyenes.</span></div></div>
             </div>
+            <div class="card" id="s-huseg">
+              <div class="card-head"><h2>Hűségkupon</h2></div>
+              <p class="muted">Az első feladott vagy teljesített rendelés után a vásárló személyes, egyszer használható kuponkódot kap a feladás (vagy köszönő) levélben. Csak azzal az e-mail címmel érvényes, amelyre kapta; ha a rendelést lemondod, a kód érvényét veszti.</p>
+              <div class="form-grid three">
+                <div class="field"><label for="s-loyaltyPercent">Kedvezmény</label><div class="unit-input"><input class="input" id="s-loyaltyPercent" name="loyaltyPercent" type="number" min="0" max="50" step="1" inputmode="numeric"><span>%</span></div><span class="hint">0 = kikapcsolva.</span></div>
+                <div class="field"><label for="s-loyaltyDays">Érvényesség</label><div class="unit-input"><input class="input" id="s-loyaltyDays" name="loyaltyDays" type="number" min="7" max="730" step="1" inputmode="numeric"><span>nap</span></div></div>
+                <div class="field"><label for="s-loyaltyMinOrder">Minimum rendelés</label><div class="unit-input"><input class="input" id="s-loyaltyMinOrder" name="loyaltyMinOrder" type="number" min="0" step="500" inputmode="numeric"><span>Ft</span></div><span class="hint">0 = bármekkora kosárra.</span></div>
+              </div>
+            </div>
+            <div class="card" id="s-mentes">
+              <div class="card-head"><h2>Biztonsági mentés</h2></div>
+              <label class="toggle"><input type="checkbox" name="backupDaily"><span class="switch"></span><span><strong>Napi mentés e-mailben</strong><small>Minden nap egyszer (hajnali 2 után) a rendelések, üzenetek, vélemények, feliratkozók és hűségkuponok mentése JSON mellékletként a bolt e-mail címére. Ha aznap nem változott semmi, nem jön levél.</small></span></label>
+              <div class="backup-tools"><span class="muted" data-backup-state>Állapot betöltése…</span><span><button class="btn btn-ghost btn-sm" type="button" data-backup-download>Mentés letöltése most</button> <button class="btn btn-ghost btn-sm" type="button" data-backup-send>Küldés e-mailben most</button></span></div>
+              <p class="hint">Plusz védelem: a Cloudflare D1 „Time Travel” funkciója az adatbázist az elmúlt 30 nap bármely percére vissza tudja állítani (Storage &amp; Databases → D1 → nscard → Time Travel).</p>
+            </div>
             <div class="card">
               <div class="card-head"><h2>Látogatottság</h2></div>
               <div class="field"><label for="s-analyticsToken">Cloudflare Web Analytics token (nem kötelező)</label><input class="input" id="s-analyticsToken" name="analyticsToken" maxlength="32" spellcheck="false" placeholder="32 karakteres token"><span class="hint">Ha a Cloudflare Pages beépített Web Analytics-ét bekapcsolod, ez üresen maradhat. Sütit nem használ.</span></div>
@@ -284,6 +299,17 @@
             <div class="sticky-save"><span class="muted" data-settings-note></span><button class="btn btn-primary" type="submit">Beállítások mentése</button></div>
           </form>
           <div class="card" id="integraciok"><div class="card-head"><h2>Szolgáltatások és bekötés</h2><button class="btn btn-ghost btn-sm" type="button" data-int-refresh>Újraellenőrzés</button></div><div data-integrations><p class="muted">Ellenőrzés…</p></div></div>
+          <div class="card" id="akciok">
+            <div class="card-head"><h2>Mennyiségi kedvezmény</h2><span class="muted" data-bd-count></span></div>
+            <p class="muted">Ha a vásárló egy kategóriából (vagy bármiből) legalább ennyi darabot tesz a kosárba – vegyesen is –, automatikusan levonjuk a kedvezményt. A termékoldalon és a kosárban is látszik („még 2 db, és −10%”). A változás azonnal mentődik, publikálás után él.</p>
+            <div class="cp-rows" data-bd-rows></div>
+            <form class="cp-add" data-bd-add novalidate>
+              <div class="field"><label for="bd-cat">Kategória</label><select class="select" id="bd-cat" name="category" data-bd-cats></select></div>
+              <div class="field"><label for="bd-min">Legalább</label><div class="unit-input"><input class="input" id="bd-min" name="minQty" type="number" min="2" step="1" inputmode="numeric" placeholder="10"><span>db</span></div></div>
+              <div class="field"><label for="bd-pct">Kedvezmény</label><div class="unit-input"><input class="input" id="bd-pct" name="percent" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="10"><span>%</span></div></div>
+              <button class="btn btn-primary" type="submit">Akció hozzáadása</button>
+            </form>
+          </div>
           <div class="card" id="kuponok">
             <div class="card-head"><h2>Kuponkódok</h2><span class="muted" data-cp-count></span></div>
             <p class="muted">A vásárló a pénztárban adja meg a kódot. A változás azonnal mentődik, publikálás után él.</p>
@@ -600,9 +626,9 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="/assets/js/texts.js?v=5.4.1" defer></script>
-  <script src="/assets/js/store.js?v=5.4.1" defer></script>
-  <script src="/assets/js/admin.js?v=5.4.1" defer></script>
-  <script src="/assets/js/admin-ops.js?v=5.4.1" defer></script>
+  <script src="/assets/js/texts.js?v=5.5.0" defer></script>
+  <script src="/assets/js/store.js?v=5.5.0" defer></script>
+  <script src="/assets/js/admin.js?v=5.5.0" defer></script>
+  <script src="/assets/js/admin-ops.js?v=5.5.0" defer></script>
 </body>
 </html>

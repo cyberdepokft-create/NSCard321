@@ -395,4 +395,150 @@ const decodePart = (raw, type) => {
   assert.doesNotMatch(mdToHtml("| <script>x</script> |"), /<script>/);
 }
 
+
+// ===== 5.5: mennyiségi kedvezmény, napi csomaghúzás, hűségkupon, mentés, riasztások =====
+{
+  const ip = n => ({ "CF-Connecting-IP": `10.0.0.${n}` });
+  const order = (body, n) => call("functions/api/orders.js", "onRequestPost", req("/api/orders", { method: "POST", headers: ip(n), body: { customer, shipping: "home", pay: "transfer", ...body } }));
+  const admin = (path, opts = {}) => call("functions/api/admin/[[path]].js", "onRequest", req(`/api/admin/${path}`, { ...opts, headers: ADMIN }), { path: path.split("?")[0].split("/") });
+  catalog.settings.categories.push({ value: "booster", label: "Booster Pack" }, { value: "tin", label: "Tin" });
+  catalog.products.push(
+    { id: 10, name: "Booster X", category: "booster", price: 1000, stock: 50, availability: "in_stock", images: ["img/x.webp"] },
+    { id: 11, name: "Booster Y", category: "booster", price: 2000, stock: 50, availability: "in_stock", images: ["img/y.webp"] },
+    { id: 12, name: "Tin Z", category: "tin", price: 5000, stock: 10, availability: "in_stock", images: ["img/z.webp"] });
+  catalog.settings.giftWrap = false;
+  catalog.products[0].hidden = true; // a kevés készletű ETB ne kerüljön a húzásba
+
+  // mennyiségi kedvezmény: 3 booster (vegyesen) → −10%, a tin nem számít bele
+  catalog.settings.bulkDeals = [{ category: "booster", minQty: 3, percent: 10, active: true }, { category: "", minQty: 50, percent: 20, active: true }];
+  let r = await order({ items: [{ id: 10, qty: 2 }, { id: 11, qty: 1 }, { id: 12, qty: 1 }] }, 1);
+  assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.bulkDiscount, 400); assert.equal(r.data.total, 9000 - 400 + 2500);
+  let o = await admin(`orders/${r.data.id}`);
+  assert.equal(o.data.order.data.bulkDeals[0].label, "Booster Pack 3+ db");
+  r = await order({ items: [{ id: 10, qty: 2 }, { id: 12, qty: 1 }] }, 2);
+  assert.equal(r.data.bulkDiscount, 0); assert.equal(r.data.total, 7000 + 2500);
+  catalog.settings.bulkDeals = [];
+
+  // napi csomaghúzás: IP-nként naponta egy kedvezményes
+  const pack = n => call("functions/api/pack.js", "onRequestPost", req("/api/pack", { method: "POST", headers: ip(n) }));
+  r = await pack(50);
+  assert.equal(r.status, 200); assert.equal(r.data.ids.length, 3); assert.equal(r.data.eligible, true); assert.ok(r.data.token.length >= 16);
+  const draw = r.data;
+  r = await pack(50);
+  assert.equal(r.data.eligible, false); assert.equal(r.data.token, "");
+  r = await pack(51);
+  assert.equal(r.data.eligible, true);
+  const price = id => catalog.products.find(p => p.id === id).price;
+  const items = draw.ids.map(id => ({ id, qty: 1 }));
+  const sum = draw.ids.reduce((a, id) => a + price(id), 0);
+  r = await order({ items, pack: draw.ids, packToken: draw.token }, 3);
+  assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.packDiscount, Math.round(sum * 0.05));
+  const packOrder = r.data.id;
+  r = await order({ items, pack: draw.ids, packToken: draw.token }, 4);
+  assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.packDiscount, 0, "ugyanaz a húzás csak egyszer váltható be");
+  // lemondás után a húzás újra beváltható
+  await admin(`orders/${packOrder}`, { method: "PATCH", body: { status: "cancelled", notify: false } });
+  r = await order({ items, pack: draw.ids, packToken: draw.token }, 5);
+  assert.equal(r.data.packDiscount, Math.round(sum * 0.05));
+
+  // hűségkupon: feladáskor jár, a levélben megy ki
+  const vevo = { ...customer, email: "Huseg@Example.com" };
+  r = await order({ items: [{ id: 12, qty: 1 }], customer: vevo }, 6);
+  const srcOrder = r.data.id;
+  r = await admin(`orders/${srcOrder}`, { method: "PATCH", body: { status: "shipped", carrier: "gls", tracking: "GLS1" } });
+  assert.equal(r.data.mailed, 1);
+  const cp = await env.DB.prepare("SELECT * FROM coupons WHERE source_order = ?").bind(srcOrder).first();
+  assert.match(cp.code, /^HUSEG-[A-Z0-9]{6}$/); assert.equal(cp.percent, 5); assert.equal(cp.email, "huseg@example.com");
+  assert.ok(allMails().at(-1).html.includes(cp.code)); assert.ok(r.data.order.data.loyalty.mailed);
+  // teljesítéskor nem jön új kupon
+  r = await admin(`orders/${srcOrder}`, { method: "PATCH", body: { status: "done" } });
+  assert.ok(!allMails().at(-1).html.includes("HUSEG-"));
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM coupons WHERE source_order = ?").bind(srcOrder).first()).n, 1);
+  // ellenőrzés a pénztárban
+  const check = (code, email) => call("functions/api/coupon.js", "onRequestGet", req(`/api/coupon?code=${code}&email=${encodeURIComponent(email)}`, { headers: ip(7) }));
+  r = await check(cp.code, "huseg@example.com"); assert.equal(r.data.ok, true); assert.equal(r.data.value, 5);
+  r = await check(cp.code, "mas@example.com"); assert.equal(r.data.ok, false); assert.equal(r.data.reason, "email");
+  r = await check("HUSEG-AAAAAA", "huseg@example.com"); assert.equal(r.data.ok, false);
+  // rossz e-mail címmel nem váltható be, jóval igen
+  r = await order({ items: [{ id: 11, qty: 2 }], coupon: cp.code, customer: { ...customer, email: "mas@example.com" } }, 8);
+  assert.equal(r.status, 409); assert.match(r.data.error, /e-mail/);
+  r = await order({ items: [{ id: 11, qty: 2 }], coupon: cp.code.toLowerCase(), customer: vevo }, 9);
+  assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.total, 4000 - 200 + 2500);
+  const used = r.data.id;
+  assert.equal((await env.DB.prepare("SELECT used_order FROM coupons WHERE code = ?").bind(cp.code).first()).used_order, used);
+  r = await order({ items: [{ id: 11, qty: 1 }], coupon: cp.code, customer: vevo }, 10);
+  assert.equal(r.status, 409); assert.match(r.data.error, /már felhasználták/);
+  // lemondás: a kupon újra érvényes
+  await admin(`orders/${used}`, { method: "PATCH", body: { status: "cancelled", notify: false } });
+  r = await check(cp.code, "huseg@example.com"); assert.equal(r.data.ok, true);
+  // kártyás fizetésnél is: a Stripe kupon a teljes kedvezmény
+  r = await call("functions/api/create-checkout-session.js", "onRequestPost", req("/api/create-checkout-session", { method: "POST", headers: ip(11), body: { items: [{ id: 11, qty: 2 }], customer: vevo, shipping: "home", coupon: cp.code } }));
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(new URLSearchParams(calls.filter(c => c.url === "https://api.stripe.com/v1/coupons").at(-1).init.body).get("amount_off"), String(200 * 100));
+  assert.equal((await env.DB.prepare("SELECT used_order FROM coupons WHERE code = ?").bind(cp.code).first()).used_order, r.data.order);
+  const cardOrder = r.data.order;
+
+  // riasztás: lejárt (lemondott) rendelésre mégis befizetés, eltérő összeggel
+  const sign = body => { const ts = Math.floor(Date.now() / 1000); return `t=${ts},v1=${createHmac("sha256", "whsec_test").update(`${ts}.${body}`).digest("hex")}`; };
+  const hook = (body, e = env) => (async () => { const m = await imp("functions/api/stripe-webhook.js"); const res = await m.onRequestPost({ request: new Request("https://www.nscard.hu/api/stripe-webhook", { method: "POST", body, headers: { "Stripe-Signature": sign(body) } }), env: e }); return { status: res.status, data: await res.json() }; })();
+  let ev = JSON.stringify({ type: "checkout.session.expired", data: { object: { id: "cs_exp", metadata: { order_id: cardOrder } } } });
+  r = await hook(ev); assert.equal(r.status, 200);
+  assert.equal((await admin(`orders/${cardOrder}`)).data.order.status, "cancelled");
+  assert.equal((await env.DB.prepare("SELECT used_order FROM coupons WHERE code = ?").bind(cp.code).first()).used_order, null, "lejárt fizetés: a kupon felszabadul");
+  const before = allMails().length;
+  ev = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_late", payment_status: "paid", amount_total: 999900, metadata: { order_id: cardOrder } } } });
+  r = await hook(ev); assert.equal(r.status, 200);
+  const late = allMails().slice(before).filter(m => m.to[0] === "bolt@example.com");
+  assert.ok(late.some(m => /lemondott rendelésre/.test(m.subject)), late.map(m => m.subject).join(" | "));
+  assert.ok(late.some(m => /Eltérő befizetett összeg/.test(m.subject)));
+  assert.equal((await admin(`orders/${cardOrder}`)).data.order.status, "paid");
+  // ugyanaz a riasztás 6 órán belül nem ismétlődik
+  const n1 = allMails().length;
+  const { alertAdmin } = await imp("lib/alerts.js");
+  assert.equal(await alertAdmin(env.DB, env, catalog.settings, { key: `latepay:${cardOrder}`, subject: "x" }), false);
+  assert.equal(allMails().length, n1);
+  // feldolgozási hiba: 500 (a Stripe újraküldi) + levél a boltnak
+  const failing = { prepare: sql => { if (/SET paid = 1/.test(sql)) throw new Error("D1 nem elérhető"); return env.DB.prepare(sql); }, batch: s2 => env.DB.batch(s2) };
+  r = await order({ items: [{ id: 10, qty: 1 }] }, 12);
+  ev = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_err", payment_status: "paid", amount_total: 350000, metadata: { order_id: r.data.id } } } });
+  r = await hook(ev, { ...env, DB: failing });
+  assert.equal(r.status, 500);
+  assert.ok(/feldolgozása sikertelen/.test(allMails().at(-1).subject));
+  // számla hiba → riasztás
+  Object.assign(env, { SZAMLAZZ_AGENT_KEY: "rossz" }); catalog.settings.invoiceProvider = "szamlazz";
+  r = await order({ items: [{ id: 10, qty: 1 }] }, 13);
+  const invO = r.data.id;
+  r = await admin(`orders/${invO}`, { method: "PATCH", body: { status: "paid", notify: false } });
+  assert.ok(r.data.order.data.invoiceError);
+  assert.ok(allMails().some(m => m.subject.includes(`Nem készült el a számla – ${invO}`)));
+  delete env.SZAMLAZZ_AGENT_KEY; delete catalog.settings.invoiceProvider;
+
+  // mentés: letöltés és e-mail melléklettel
+  r = await admin("backup");
+  assert.equal(r.data.kind, "nscard-backup"); assert.ok(r.data.tables.orders.length > 5); assert.ok(r.data.tables.coupons.length >= 1);
+  assert.equal(typeof r.data.tables.orders[0].data, "object");
+  r = await admin("backup", { method: "POST" });
+  assert.equal(r.status, 200, JSON.stringify(r.data)); assert.equal(r.data.to, "bolt@example.com"); assert.ok(r.data.state.last);
+  const bm = allMails().at(-1);
+  assert.match(bm.subject, /Napi mentés/); assert.match(bm.attachments[0].filename, /^nscard-mentes-\d{4}-\d{2}-\d{2}\.json$/);
+  const restored = JSON.parse(Buffer.from(bm.attachments[0].content, "base64").toString("utf8"));
+  assert.equal(restored.tables.orders.length, (await env.DB.prepare("SELECT COUNT(*) AS n FROM orders").first()).n);
+  // automatikus napi mentés: naponta egyszer, változás nélkül nincs új levél
+  const { runBackup, budapestNow } = await imp("lib/backup.js");
+  if (budapestNow().hour >= 2) {
+    const n2 = allMails().length;
+    r = await runBackup(env.DB, env, catalog.settings, "https://www.nscard.hu");
+    assert.equal(r.skipped, "unchanged"); assert.equal(allMails().length, n2);
+    r = await runBackup(env.DB, env, catalog.settings, "https://www.nscard.hu");
+    assert.equal(r.skipped, "done");
+  }
+  // SMTP: melléklet multipart/mixed borítékban
+  const { buildMessage } = await imp("lib/smtp.js");
+  const raw = buildMessage({ from: "NS Card <a@b.hu>", to: "c@d.hu", subject: "Mentés", html: "<p>x</p>", text: "x", attachments: [{ filename: "mentes.json", type: "application/json", content: '{"a":"árvíz"}' }] });
+  assert.match(raw, /Content-Type: multipart\/mixed; boundary="nscm_/); assert.match(raw, /Content-Disposition: attachment; filename="mentes\.json"/);
+  const att = /filename="mentes\.json"\r\n\r\n([A-Za-z0-9+/=\r\n]+)/.exec(raw)[1];
+  assert.equal(Buffer.from(att.replace(/\r\n/g, ""), "base64").toString("utf8"), '{"a":"árvíz"}');
+  assert.equal(decodePart(raw, "text/html"), "<p>x</p>");
+}
+
 console.log("OK – szerver függvények:", calls.length, "külső hívás álcázva");

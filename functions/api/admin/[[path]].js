@@ -16,6 +16,8 @@
  * POST   newsletter {subject, body, test}
  * POST   notify {ids:[…]}                  „újra kapható” levelek
  * GET    integrations                      beállított szolgáltatások állapota
+ * GET    backup  ·  POST backup             teljes adatmentés letöltése · mentés azonnali elküldése e-mailben
+ * GET    coupons  ·  DELETE coupons/CODE   hűségkuponok
  * GET    github                            a bolt repója (a szerver GITHUB_TOKEN-jével)
  * GET|PUT github/contents/PATH             katalógus és képek olvasása/írása – csak a katalógus mappájában
  */
@@ -28,6 +30,8 @@ import { maybeInvoice } from "../../../lib/flow.js";
 import { billingoReady, billingoBlocks } from "../../../lib/billingo.js";
 import { szamlazzCheck, invoicePdf } from "../../../lib/szamlazz.js";
 import { issueInvoice, invoiceProvider, PROVIDERS } from "../../../lib/invoicing.js";
+import { exportAll, runBackup, metaGet, budapestNow } from "../../../lib/backup.js";
+import { issueLoyalty } from "../../../lib/extras.js";
 
 const csvCell = v => { const s = String(v ?? ""); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const csv = (rows, name) => new Response("﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n"), {
@@ -94,6 +98,13 @@ async function githubProxy(request, env, rest) {
   return json(data, res.status);
 }
 
+async function backupState(env, s) {
+  const DB = await getDb(env).catch(() => null);
+  if (!DB) return { db: false };
+  const today = budapestNow().day;
+  return { db: true, on: s.backupDaily !== false, mail: mailReady(env), to: shopEmail(env, s), last: await metaGet(DB, "backup:last"), error: await metaGet(DB, "backup:error"), today: await metaGet(DB, `backup:${today}`) };
+}
+
 export async function onRequest({ request, env, params }) {
   if (!(await isAdmin(request, env))) return json({ error: serverAuthReady(env) ? "Lejárt a belépés. Lépj be újra." : "Nincs jogosultság. Kösd össze a GitHubot az adminban (Publikálás menü).", relogin: serverAuthReady(env) }, 401);
   const method = request.method;
@@ -116,7 +127,8 @@ export async function onRequest({ request, env, params }) {
       db: !!env.DB, mail: mailReady(env), mailTransport: mailTransport(env), mailFrom: mailReady(env) ? fromOf(env, cat.settings || {}) : "", adminEmail: shopEmail(env, cat.settings || {}),
       adminAuth: serverAuthReady(env), github: !!env.GITHUB_TOKEN,
       stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, billingo, szamlazz,
-      invoice: { provider, label: PROVIDERS[provider] || "", ok: provider === "szamlazz" ? !!szamlazz.ok : provider === "billingo" ? !!billingo.ok : false }
+      invoice: { provider, label: PROVIDERS[provider] || "", ok: provider === "szamlazz" ? !!szamlazz.ok : provider === "billingo" ? !!billingo.ok : false },
+      backup: await backupState(env, cat.settings || {})
     });
   }
 
@@ -136,6 +148,17 @@ export async function onRequest({ request, env, params }) {
   if (!DB) return json({ error: "Nincs adatbázis. Cloudflare → nscard-webshop → Settings → Bindings → D1 database, név: DB.", nodb: true }, 503);
   const catalog = await loadCatalog(request, env);
   const s = catalog.settings || {};
+
+  if (head === "backup-state" && method === "GET") return json(await backupState(env, s));
+  if (head === "backup" && method === "GET") {
+    const data = await exportAll(DB);
+    return new Response(JSON.stringify(data, null, 1), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="nscard-mentes-${budapestNow().day}.json"`, "Cache-Control": "no-store" } });
+  }
+  if (head === "backup" && method === "POST") {
+    const r = await runBackup(DB, env, s, base, { force: true });
+    if (r.ok) return json({ ok: true, to: r.to, state: await backupState(env, s) });
+    return json({ error: r.skipped === "nomail" ? "Az e-mail küldés nincs beállítva." : r.skipped === "noemail" ? "Nincs megadva a bolt e-mail címe." : r.error || "A mentés nem ment ki." }, 502);
+  }
 
   if (head === "summary" && method === "GET") {
     const counts = {};
@@ -172,7 +195,7 @@ export async function onRequest({ request, env, params }) {
       const d = o.data, c = d.customer || {};
       rows.push([o.id, huDate(o.createdAt), o.statusLabel, o.paid ? "igen" : "nem", d.payLabel, d.methodLabel, o.name, o.email, o.phone,
         d.method === "locker" ? c.locker : d.method === "home" ? `${c.zip} ${c.city}, ${c.address}` : "személyes",
-        (d.lines || []).map(l => `${l.qty}× ${l.name}`).join(" | "), d.subtotal, (d.discount || 0) + (d.packDiscount || 0), d.shipping, d.cod, d.total, o.invoice, o.tracking]);
+        (d.lines || []).map(l => `${l.qty}× ${l.name}`).join(" | "), d.subtotal, (d.discount || 0) + (d.packDiscount || 0) + (d.bulkDiscount || 0), d.shipping, d.cod, d.total, o.invoice, o.tracking]);
     }
     return csv(rows, `nscard-rendelesek-${nowIso().slice(0, 10)}.csv`);
   }
@@ -203,17 +226,25 @@ export async function onRequest({ request, env, params }) {
       if (b.status && STATUS[b.status] && b.status !== o.status) {
         await setStatus(DB, o, b.status, "admin");
         if (b.status === "paid") becamePaid = true;
+        /* hűségkupon: az első feladáskor/teljesítéskor jár, és abban a levélben megy ki, amelyik elsőként elmegy */
+        let loyalty = null;
+        if (["shipped", "done"].includes(b.status)) {
+          loyalty = await issueLoyalty(DB, s, o).catch(() => null);
+          if (loyalty && !o.data.loyalty) { o.data.loyalty = { code: loyalty.code, at: nowIso() }; await saveOrder(DB, o); }
+        }
+        const lc = loyalty && !o.data.loyalty?.mailed ? loyalty : null;
         if (b.notify !== false) {
-          if (b.status === "shipped") mails.push(shippedEmail(s, base, o));
-          else if (["cancelled", "done", "packed", "paid"].includes(b.status)) mails.push(statusEmail(s, base, o, STATUS[b.status]));
+          if (b.status === "shipped") mails.push({ ...shippedEmail(s, base, o, lc), loyalty: !!lc });
+          else if (["cancelled", "done", "packed", "paid"].includes(b.status)) mails.push({ ...statusEmail(s, base, o, STATUS[b.status], b.status === "done" ? lc : null), loyalty: b.status === "done" && !!lc });
         }
       }
       let mailed = 0, mailError = "";
-      for (const m of mails) {
+      for (const { loyalty: withCoupon, ...m } of mails) {
         const r = await sendMail(env, s, { to: o.email, ...m });
-        if (r.ok) mailed++; else if (!r.skipped) mailError = r.error;
+        if (r.ok) { mailed++; if (withCoupon && o.data.loyalty) { o.data.loyalty.mailed = nowIso(); await saveOrder(DB, o); } }
+        else if (!r.skipped) mailError = r.error;
       }
-      if (becamePaid) await maybeInvoice(DB, env, s, o);
+      if (becamePaid) await maybeInvoice(DB, env, s, o, base);
       return json({ order: await getOrder(DB, o.id), mailed, mailError, mailReady: mailReady(env) });
     }
 

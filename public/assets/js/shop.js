@@ -12,7 +12,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(pointer: fine)").matches;
   const mobileMQ = window.matchMedia("(max-width: 860px)");
-  const PACK_KEY = "nsc.pack.v1", PACK_RATE = 5; // csomagbontás: a kihúzott 3 termék együtt ennyi % kedvezménnyel
+  const PACK_KEY = "nsc.pack.v2", PACK_RATE = 5; // csomagbontás: a nap első húzásának 3 terméke együtt ennyi % kedvezménnyel
 
   /* Animáció kapcsolók: az admin „Haladó → Animációk” beállítása a <html> data-fx / data-anim attribútumában */
   const motionOK = () => !reduceMotion && root.dataset.anim !== "off";
@@ -328,6 +328,19 @@
     return `<div class="free-ship">${text}<div class="bar"><i style="width:${pct}%"></i></div></div>`;
   }
 
+  /* mennyiségi kedvezmény a kosár soraiból */
+  const bulkOf = (lines, deal) => N.bulkDealsFor(lines.map(l => ({ id: l.product.id, category: l.product.category, price: l.product.price, qty: l.qty })), deal?.ids || []);
+  const bulkRowsHTML = b => (b?.deals || []).map(d => `<div class="sum-row discount" title="${esc(d.label)}"><span>Mennyiségi kedvezmény (−${d.percent}%)</span><strong>−${fmtFt(d.amount)}</strong></div>`).join("");
+  const bulkNextHTML = b => b?.next && b.next.missing > 0 && b.next.missing <= Math.max(3, Math.ceil(b.next.minQty / 2))
+    ? `<div class="free-ship bulk-next">Még ${b.next.missing} db ${esc(b.next.label.toLowerCase())}, és −${b.next.percent}% jár rájuk.<div class="bar"><i style="width:${Math.round((b.next.minQty - b.next.missing) / b.next.minQty * 100)}%"></i></div></div>` : "";
+
+  /* termékoldal: „10 db Booster Packtól −10%” */
+  function bulkHintHTML(p) {
+    const deals = (N.settings().bulkDeals || []).filter(d => d.active && (!d.category || d.category === p.category)).sort((a, b) => a.minQty - b.minQty);
+    if (!deals.length) return "";
+    return `<p class="bulk-hint">${ICON.tag || ""}<span>Mennyiségi kedvezmény: ${deals.map(d => `<b>${d.minQty} db ${esc(d.category ? N.categoryLabel(d.category).toLowerCase() : "termék")}</b> együtt <b>−${d.percent}%</b>`).join(" · ")} <small>(vegyesen is, a kosárban automatikusan levonjuk)</small></span></p>`;
+  }
+
   function lineHTML(l, compact) {
     const p = l.product;
     return `
@@ -359,6 +372,7 @@
     foot.hidden = false;
     const subtotal = cart.subtotal();
     const deal = packDeal(lines);
+    const bulk = bulkOf(lines, deal);
     const s = N.settings();
     const free = s.freeShippingFrom > 0 && subtotal >= s.freeShippingFrom;
     const inCart = new Set(lines.map(l => l.product.id));
@@ -368,8 +382,10 @@
     body.innerHTML = lines.map(l => lineHTML(l)).join("") + (reco.length ? `<div class="cart-reco"><h3>Ehhez jól jöhet még</h3>${reco.map(p => `<div class="rc"><img src="${esc(imageUrl(p.images[0]))}" alt="" loading="lazy"><span><a href="${productUrl(p)}">${esc(p.name)}</a><small>${fmtFt(p.price)}</small></span><button class="btn btn-ghost" type="button" data-add="${p.id}" aria-label="${esc(t("card.add"))}: ${esc(p.name)}">${ICON.plus}</button></div>`).join("")}</div>` : "");
     foot.innerHTML = `
       ${freeShipHTML(subtotal)}
+      ${bulkNextHTML(bulk)}
       <div class="sum-row"><span>Részösszeg</span><strong>${fmtFt(subtotal)}</strong></div>
       ${deal ? `<div class="sum-row discount"><span>Csomagbontás kedvezmény (−${PACK_RATE}%)</span><strong>−${fmtFt(deal.discount)}</strong></div>` : ""}
+      ${bulkRowsHTML(bulk)}
       <div class="sum-row"><span>Szállítás</span><strong>${free ? "Ingyenes" : shipShortLabel()}</strong></div>
       <a class="btn btn-primary btn-block" href="/checkout">${esc(t("cart.checkout"))}</a>
       <button class="btn btn-ghost btn-block" type="button" data-close>${esc(t("cart.continue"))}</button>`;
@@ -509,13 +525,24 @@
     return tx + ".";
   }
 
+  /* GYIK: ha az adminban nincs saját lista, a beállításokból állítjuk össze (így mindig a valós díjakat mutatja) */
   function faqItems(s) {
     if (s.faq?.length) return s.faq;
     const items = [{ q: "Mennyi a szállítási díj, és mikor kapom meg?", a: `${shipText(s)}${s.deliveryText ? ` A kézbesítés általában ${s.deliveryText}.` : ""}` }];
+    if (Number(s.dispatchCutoff) > 0) items.push({ q: "Mikor adjátok fel a csomagot?", a: `Munkanapokon ${s.dispatchCutoff} óráig leadott, kifizetett (utánvétnél leadott) rendelést általában még aznap feladjuk, a később érkezőket a következő munkanapon. A feladáskor e-mailben küldjük a csomagkövetési számot.` });
     const pays = payMethods(s);
-    if (pays.length) items.push({ q: "Hogyan fizethetek?", a: `${cap(joinHu(pays))}. A rendelésről e-mailben küldünk visszaigazolást.` });
+    if (pays.length) items.push({ q: "Hogyan fizethetek?", a: `${cap(joinHu(pays))}.${s.payCard ? " A kártyás fizetés a Stripe biztonságos oldalán történik, a kártyaadataidat mi nem látjuk." : ""} A rendelésről e-mailben küldünk visszaigazolást.` });
+    items.push({ q: "Eredetiek a termékek?", a: "Igen. Kizárólag eredeti, bontatlan, gyári csomagolású Pokémon TCG termékeket árulunk, és gondosan, sérülésmentesen csomagoljuk őket." });
+    if (s.invoiceAuto) items.push({ q: "Kapok számlát?", a: "Igen, a fizetés után automatikusan kiállítjuk, és e-mailben megkapod. Céges számlához a pénztárban add meg a cégnevet és az adószámot." });
+    items.push({ q: "Hogyan követhetem a rendelésem?", a: "A visszaigazoló e-mailben lévő linken, vagy a Rendelés követése oldalon a rendelésszámmal és az e-mail címeddel bármikor megnézheted, hol tart." });
+    const deals = (s.bulkDeals || []).filter(d => d.active);
+    if (deals.length) items.push({ q: "Van mennyiségi kedvezmény?", a: `Igen: ${deals.map(d => `${d.minQty} db ${d.category ? N.categoryLabel(d.category).toLowerCase() : "termék"} együtt −${d.percent}%`).join(", ")}. Vegyesen is összeszedheted, a kosárban automatikusan levonjuk.` });
+    items.push({ q: "Mi az a csomagbontás a kezdőlapon?", a: `Egy játék: a virtuális csomag 3 terméket húz a kínálatból. Minden nap az első bontásod kedvezményes – ha a 3 kihúzott terméket együtt megveszed, ${PACK_RATE}% kedvezményt kapsz rájuk. A húzásodat képként is megoszthatod.` });
+    if (Number(s.loyaltyPercent) > 0) items.push({ q: "Jár kedvezmény, ha újra vásárolok?", a: `Igen! A rendelésed feladásakor egy személyes, ${s.loyaltyPercent}%-os kuponkódot küldünk, amelyet ${s.loyaltyDays} napon belül a következő vásárlásodnál használhatsz fel.` });
+    if (N.products().some(p => N.isPreorder(p))) items.push({ q: "Hogyan működik az előrendelés?", a: "Az előrendelhető termékeket a megjelenés előtt lefoglalhatod. A megjelenés napja a termékoldalon látszik; amint megérkezik hozzánk, elsőként küldjük. Ha egy rendelésben készleten lévő termék is van, egyben, a megjelenés után adjuk fel." });
+    if (s.shipPickup) items.push({ q: "Átvehetem személyesen?", a: `Igen${s.pickupAddress ? `: ${s.pickupAddress}` : ""}. Az időpontot a rendelés után e-mailben egyeztetjük.` });
     items.push({ q: "Kell regisztrálnom a vásárláshoz?", a: "Nem. A kosár a böngésződben megmarad, a pénztárban csak a szállításhoz szükséges adatokat kérjük." });
-    if (s.pages?.aszf || s.pages?.szallitas) items.push({ q: "Visszaküldhetem a terméket?", a: "Igen, az átvételtől számított 14 napon belül indoklás nélkül elállhatsz a vásárlástól. A részleteket a vásárlási feltételekben találod." });
+    if (s.pages?.aszf || s.pages?.szallitas) items.push({ q: "Visszaküldhetem a terméket?", a: "Igen, az átvételtől számított 14 napon belül indoklás nélkül elállhatsz a vásárlástól (bontatlan, eredeti állapotban). A részleteket a vásárlási feltételekben találod." });
     if (s.email) items.push({ q: "Nem találom, amit keresek. Mit tegyek?", a: `Írj nekünk a ${s.email} címre, és utánanézünk, be tudjuk-e szerezni.` });
     return items;
   }
@@ -873,12 +900,14 @@
   function packDeal(lines = cart.lines()) {
     const saved = N.store.get(PACK_KEY);
     const ids = Array.isArray(saved?.ids) ? saved.ids.map(Number) : [];
-    if (ids.length !== 3 || new Set(ids).size !== 3) return null;
+    if (!saved?.token || ids.length !== 3 || new Set(ids).size !== 3) return null;
+    if (Date.now() - Number(saved.at || 0) > 34 * 3600 * 1000) return null;
     const hit = ids.map(id => lines.find(l => Number(l.product.id) === id)).filter(Boolean);
     if (hit.length !== 3) return null;
-    return { ids, discount: Math.round(hit.reduce((a, l) => a + l.product.price, 0) * PACK_RATE / 100) };
+    return { ids, token: saved.token, discount: Math.round(hit.reduce((a, l) => a + l.product.price, 0) * PACK_RATE / 100) };
   }
   const clearPackDeal = () => N.store.del(PACK_KEY);
+  const packEligible = () => !!pack.server?.token;
   function packOffer() {
     const res = $("[data-pack-result]");
     if (!res) return;
@@ -890,17 +919,25 @@
       btn.setAttribute("data-pack-buy", "");
       res.insertBefore(btn, $("[data-pack-again]", res));
       $("[data-pack-again]", res)?.classList.replace("btn-primary", "btn-ghost");
+      const share = document.createElement("button");
+      share.type = "button";
+      share.className = "btn btn-ghost btn-sm pack-share";
+      share.setAttribute("data-pack-share", "");
+      share.setAttribute("aria-label", "Húzás megosztása képként");
+      share.title = "Megosztás képként";
+      share.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      res.append(share);
     }
     const picks = pack.picks.filter(p => N.isBuyable(p));
     const sum = picks.reduce((a, p) => a + p.price, 0);
     btn.hidden = picks.length !== 3;
-    btn.innerHTML = `Mind a 3 kosárba <em>−${PACK_RATE}%</em> · ${fmtFt(sum - Math.round(sum * PACK_RATE / 100))}`;
+    btn.innerHTML = packEligible() ? `Mind a 3 kosárba <em>−${PACK_RATE}%</em> · ${fmtFt(sum - Math.round(sum * PACK_RATE / 100))}` : `Mind a 3 kosárba · ${fmtFt(sum)}`;
     const copy = $(".pack-copy");
     if (copy && !$("[data-pack-note]", copy)) {
       const note = document.createElement("p");
       note.className = "pack-note";
       note.setAttribute("data-pack-note", "");
-      note.textContent = `Ha a kihúzott 3 terméket együtt megveszed, ${PACK_RATE}% kedvezményt kapsz rájuk.`;
+      note.textContent = `Minden nap az első bontásod kedvezményes: ha a kihúzott 3 terméket együtt megveszed, ${PACK_RATE}%-ot kapsz rájuk.`;
       $(".hero-actions", copy)?.before(note);
     }
   }
@@ -912,12 +949,91 @@
       const r = cart.add(p.id, 1);
       if (!r.ok && r.reason !== "max") { toast(`${p.name}: sajnos elfogyott. Nyiss új csomagot!`); return; }
     }
-    N.store.set(PACK_KEY, { ids: picks.map(p => p.id), at: Date.now() });
+    if (packEligible()) N.store.set(PACK_KEY, { ids: picks.map(p => p.id), token: pack.server.token, at: Date.now() });
     updateCount(true);
-    toast(`A 3 termék a kosárban – ${PACK_RATE}% csomag kedvezménnyel.`);
+    toast(packEligible() ? `A 3 termék a kosárban – ${PACK_RATE}% csomag kedvezménnyel.` : "A 3 termék a kosárban.");
     openCart();
   }
-  const pack = { picks: [], timers: [], sig: "", busy: false };
+  /* a húzást a szerver végzi (a napi kedvezményes húzás tokenjével); ha nem érhető el, helyben húzunk, kedvezmény nélkül */
+  async function serverDraw() {
+    try {
+      const res = await N.fetchWithTimeout("/api/pack", 1800, { method: "POST", headers: { Accept: "application/json" } });
+      if (!res.ok) return null;
+      const d = await res.json();
+      const picks = (d.ids || []).map(id => N.products().find(p => p.id === Number(id))).filter(p => p && p.images[0]);
+      return picks.length === 3 ? { picks, token: String(d.token || ""), eligible: !!d.eligible } : null;
+    } catch { return null; }
+  }
+  /* megosztható kép a húzásról (1080×1080 PNG) */
+  const loadImg = src => new Promise(ok => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  async function packImage(withImages = true) {
+    const picks = pack.picks;
+    if (picks.length !== 3) return null;
+    const W = 1080, c = document.createElement("canvas");
+    c.width = W; c.height = W;
+    const g = c.getContext("2d");
+    const bg = g.createLinearGradient(0, 0, W, W);
+    bg.addColorStop(0, "#0b1530"); bg.addColorStop(1, "#1a2b63");
+    g.fillStyle = bg; g.fillRect(0, 0, W, W);
+    const glow = g.createRadialGradient(W / 2, W * .48, 40, W / 2, W * .48, W * .6);
+    glow.addColorStop(0, "rgba(255,203,61,.28)"); glow.addColorStop(1, "rgba(255,203,61,0)");
+    g.fillStyle = glow; g.fillRect(0, 0, W, W);
+    const font = (w, px) => `${w} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+    g.textAlign = "center"; g.fillStyle = "#ffcb3d"; g.font = font(800, 64);
+    g.fillText("Ezt húztam az NS Cardnál!", W / 2, 120);
+    g.fillStyle = "#aab4d4"; g.font = font(500, 34);
+    g.fillText("Pokémon TCG csomagbontás", W / 2, 172);
+    const imgs = withImages ? await Promise.all(picks.map(p => loadImg(imageUrl(p.images[0])))) : [];
+    const cw = 300, ch = 420, gap = 36, x0 = (W - (cw * 3 + gap * 2)) / 2, y0 = 250;
+    const round = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    picks.forEach((p, i) => {
+      const x = x0 + i * (cw + gap), y = y0 + (i === 1 ? -20 : 10);
+      g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 30; g.shadowOffsetY = 12;
+      round(x, y, cw, ch, 26); g.fillStyle = i === 1 ? "#fff6d6" : "#ffffff"; g.fill(); g.restore();
+      if (i === 1) { round(x, y, cw, ch, 26); g.lineWidth = 6; g.strokeStyle = "#ffcb3d"; g.stroke(); }
+      const im = imgs[i];
+      if (im) {
+        const box = cw - 40, r = Math.min(box / im.width, 260 / im.height);
+        const w = im.width * r, h = im.height * r;
+        g.drawImage(im, x + (cw - w) / 2, y + 24 + (260 - h) / 2, w, h);
+      }
+      g.fillStyle = "#0b1530"; g.font = font(700, 26); g.textAlign = "center";
+      const name = p.name.replace(/^Pokémon TCG:?\s*/i, "");
+      const words = name.split(/\s+/), lines = [];
+      let cur = "";
+      for (const w of words) { const t = cur ? `${cur} ${w}` : w; if (g.measureText(t).width > cw - 30 && cur) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur);
+      lines.slice(0, 2).forEach((l, k) => g.fillText(k === 1 && lines.length > 2 ? `${l}…` : l, x + cw / 2, y + 322 + k * 32));
+      g.fillStyle = "#b7791f"; g.font = font(800, 30);
+      g.fillText(fmtFt(p.price), x + cw / 2, y + ch - 22);
+    });
+    g.fillStyle = "#ffffff"; g.font = font(800, 44);
+    g.fillText(`Összérték: ${fmtFt(picks.reduce((a, p) => a + p.price, 0))}`, W / 2, 800);
+    g.fillStyle = "#ffcb3d"; g.font = font(700, 36);
+    g.fillText("Nyisd ki te is: nscard.hu", W / 2, 1000);
+    /* ha egy kép nem engedi a vászon mentését (CORS), képek nélkül készül el */
+    try { return await new Promise(ok => c.toBlob(ok, "image/png")); } catch { return withImages ? packImage(false) : null; }
+  }
+  async function sharePack(btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const blob = await packImage();
+      if (!blob) { toast("A kép most nem készíthető el.", true); return; }
+      const file = new File([blob], "nscard-huzas.png", { type: "image/png" });
+      const text = `Ezt húztam az NS Cardnál: ${pack.picks.map(p => p.name).join(", ")}. Nyisd ki te is!`;
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: "NS Card csomagbontás", text, url: location.origin + "/" }); return; }
+        catch (e) { if (e?.name === "AbortError") return; }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "nscard-huzas.png";
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast("A kép letöltve – oszd meg, ahol szeretnéd!");
+    } finally { if (btn) btn.disabled = false; }
+  }
+  const pack = { picks: [], timers: [], sig: "", busy: false, server: null, seq: 0 };
   const packPool = () => N.products().filter(p => N.isBuyable(p) && p.images[0]);
   const TINTS = ["var(--ember)", "var(--spark)", "#3ccb76", "#b56aff", "#ffb02e", "#ff5d8f", "#2fd3ff", "#e7b743"];
   const tintFor = cat => TINTS[Math.max(0, N.CATEGORIES.findIndex(c => c.value === cat)) % TINTS.length];
@@ -951,10 +1067,11 @@
         </div>
       </div>`;
   }
-  function renderPulls() {
+  function renderPulls(picks) {
     const box = $("[data-pulls]");
     if (!box) return;
-    pack.picks = drawPack();
+    pack.picks = picks || drawPack();
+    if (!picks) pack.server = null;
     box.classList.remove("has-focus");
     box.innerHTML = pack.picks.map((p, i) => pullHTML(p, i, i === 1)).join("");
     const total = $("[data-pack-total]");
@@ -1005,25 +1122,40 @@
     const a = card && $(".pc-view", card);
     if (a) a.tabIndex = on ? 0 : -1;
   }
-  function openPack() {
+  async function openPack() {
     const stage = $("[data-pack-stage]");
     if (!stage || pack.busy || stage.classList.contains("open")) return;
-    if (!pack.picks.length) renderPulls();
-    if (!pack.picks.length) return;
     pack.busy = true;
+    const seq = ++pack.seq;
     const anim = fx("pack");
-    const at = (ms, fn) => pack.timers.push(setTimeout(fn, anim ? ms : 0));
-    layoutPulls();
     if (anim) stage.classList.add("shake");
-    at(420, () => { stage.classList.remove("shake"); stage.classList.add("open"); });
-    at(1250, () => stage.classList.add("spread"));
+    const t0 = Date.now();
+    const d = await serverDraw();
+    if (seq !== pack.seq) return;
+    if (d) { renderPulls(d.picks); pack.server = { token: d.eligible ? d.token : "", eligible: d.eligible }; }
+    else { if (!pack.picks.length) renderPulls(); pack.server = { token: "", eligible: false, offline: true }; }
+    packOffer();
+    if (!pack.picks.length) { pack.busy = false; stage.classList.remove("shake"); return; }
+    const at = (ms, fn) => pack.timers.push(setTimeout(fn, anim ? ms : 0));
+    const lead = Math.max(0, 420 - (Date.now() - t0)) - 420;
+    layoutPulls();
+    at(420 + lead, () => { stage.classList.remove("shake"); stage.classList.add("open"); });
+    at(1250 + lead, () => stage.classList.add("spread"));
     const cards = $$(".pull", stage);
-    [0, 2, 1].forEach((idx, k) => at(2000 + k * 560, () => flipPull(cards[idx])));
-    at(2000 + 3 * 560 + 450, () => { stage.classList.add("is-done"); pack.busy = false; });
+    [0, 2, 1].forEach((idx, k) => at(2000 + lead + k * 560, () => flipPull(cards[idx])));
+    at(2000 + lead + 3 * 560 + 450, () => {
+      stage.classList.add("is-done");
+      pack.busy = false;
+      if (d && !d.eligible) {
+        const day = new Date().toDateString();
+        if (N.store.get("nsc.pack.told") !== day) { N.store.set("nsc.pack.told", day); toast(`A mai kedvezményes bontásodat már felhasználtad – holnap újra jár az ${PACK_RATE}%. Bontani persze most is lehet!`); }
+      }
+    });
   }
   function resetPack(silent) {
     const stage = $("[data-pack-stage]");
     if (!stage) return;
+    pack.seq++;
     pack.timers.forEach(clearTimeout);
     pack.timers = [];
     pack.busy = false;
@@ -1050,6 +1182,7 @@
       if (!stage) return;
       if (e.target.closest(".pc-view")) return;
       if (e.target.closest("[data-pack-buy]")) { buyPack(); return; }
+      if (e.target.closest("[data-pack-share]")) { sharePack(e.target.closest("[data-pack-share]")); return; }
       const card = e.target.closest(".pull");
       if (card && stage.classList.contains("spread")) {
         if (!card.classList.contains("flip")) flipPull(card); else setFocus(card);
@@ -1416,6 +1549,7 @@
           ${p.line ? `<p class="muted" style="font-size:1.1rem">${esc(p.line)}</p>` : ""}
           ${specsHTML(p)}
           <div class="pdp-price">${p.oldPrice ? `<s>${fmtFt(p.oldPrice)}</s>` : ""}<strong>${fmtFt(p.price)}</strong>${p.oldPrice ? `<span class="save">−${N.discount(p)}%</span>` : ""}</div>
+          ${buyable ? bulkHintHTML(p) : ""}
           ${st.key === "low" ? `<div class="urgency"><span>${esc(st.label)} – siess, ha szeretnéd!</span><div class="bar"><i style="width:${Math.max(8, Math.min(100, p.stock / Math.max(1, s.lowStock + 1) * 100))}%"></i></div></div>` : `<span class="stock stock-${st.key}" style="font-size:1rem">${esc(st.label)}${inCart ? ` · ebből ${inCart} db már a kosaradban` : ""}</span>`}
           ${st.key === "low" && inCart ? `<span class="muted" style="font-size:.9rem">Ebből ${inCart} db már a kosaradban.</span>` : ""}
           ${N.isPreorder(p) || (N.isSoon(p) && p.releaseDate) ? `<div class="pre-note">${ICON.cal}<span>${N.isPreorder(p) ? esc(t("pre.note", { date: p.releaseDate ? N.fmtDate(p.releaseDate) : "hamarosan" })) : `Várható megjelenés: <b>${esc(N.fmtDate(p.releaseDate))}</b>`}</span></div>` : ""}
@@ -1575,7 +1709,7 @@
 
   function totals(s) {
     const subtotal = cart.subtotal();
-    const cp = coState.coupon ? N.findCoupon(coState.coupon, subtotal) : null;
+    const cp = coState.coupon ? (LOYALTY_RE.test(coState.coupon) ? personalCoupon(coState.coupon, subtotal) : N.findCoupon(coState.coupon, subtotal)) : null;
     const coupon = cp?.ok ? cp.coupon : null;
     const discount = coupon ? cp.discount : 0;
     let shipping = N.shippingFor(coState.ship, subtotal);
@@ -1586,19 +1720,48 @@
     const giftFee = gift ? s.giftWrapPrice : 0;
     const deal = packDeal();
     const packDiscount = deal ? deal.discount : 0;
-    return { subtotal, shipping, cod, gift, giftFee, discount, coupon, couponState: cp, freeShip, deal, packDiscount, total: Math.max(0, subtotal - discount - packDiscount) + shipping + cod + giftFee };
+    const bulk = bulkOf(cart.lines(), deal);
+    const bulkDiscount = bulk.discount;
+    return { subtotal, shipping, cod, gift, giftFee, discount, coupon, couponState: cp, freeShip, deal, packDiscount, bulk, bulkDiscount, total: Math.max(0, subtotal - discount - packDiscount - bulkDiscount) + shipping + cod + giftFee };
+  }
+  /* személyes hűségkupon (HUSEG-…): a szerver ellenőrzi, az e-mail címhez kötött */
+  const LOYALTY_RE = /^HUSEG-[A-Z0-9]{6}$/;
+  let coPersonal = null, coPersonalBusy = false;
+  function personalCoupon(code, subtotal) {
+    if (coPersonal?.code !== code) { if (!coPersonalBusy) checkPersonal(code, { quiet: true }); return { ok: false, reason: "pending" }; }
+    const coupon = { code, type: "percent", value: coPersonal.value, minOrder: coPersonal.minOrder, personal: true };
+    if (coupon.minOrder && subtotal < coupon.minOrder) return { ok: false, reason: "min", coupon };
+    return { ok: true, coupon, discount: N.couponDiscount(coupon, subtotal), freeShip: false };
+  }
+  async function checkPersonal(code, { quiet = false } = {}) {
+    const email = String(coState.email || $("#co-email")?.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!quiet) { coState.coupon = ""; coCouponInput = code; coCouponMsg = "A hűségkupon az e-mail címedhez tartozik: előbb add meg lent az e-mail címed, aztán alkalmazd újra."; renderCheckout(); }
+      return;
+    }
+    coPersonalBusy = true;
+    try {
+      const res = await fetch(`/api/coupon?code=${encodeURIComponent(code)}&email=${encodeURIComponent(email)}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+      const d = await res.json().catch(() => ({}));
+      if (d.ok) { coPersonal = { code: d.code, value: d.value, minOrder: d.minOrder || 0, email }; coState.coupon = d.code; coCouponInput = ""; coCouponMsg = ""; if (!quiet) toast(`${d.code}: ${d.value}% hűségkedvezmény`); }
+      else { coPersonal = null; coState.coupon = ""; coCouponInput = code; coCouponMsg = d.error || t("coupon.invalid"); }
+    } catch { coCouponMsg = "A kupon most nem ellenőrizhető. Próbáld újra."; }
+    coPersonalBusy = false;
+    saveCo();
+    renderCheckout();
   }
 
   function couponHTML(s, tt) {
-    if (!(s.coupons || []).some(c => c.active)) return "";
+    if (!(s.coupons || []).some(c => c.active) && !(s.loyaltyPercent > 0) && !LOYALTY_RE.test(coState.coupon || "")) return "";
     if (tt.coupon) return `<div class="coupon"><div class="coupon-on"><span><b>${esc(tt.coupon.code)}</b><small>${esc(couponDesc(tt.coupon))}</small></span><button type="button" data-coupon-remove>Eltávolítás</button></div></div>`;
     const cs = tt.couponState;
-    const msg = coCouponMsg || (cs && !cs.ok ? (cs.reason === "min" ? t("coupon.min", { n: fmtFt(cs.coupon.minOrder) }) : t("coupon.invalid")) : "");
+    const msg = coCouponMsg || (cs && !cs.ok ? (cs.reason === "pending" ? "Hűségkupon ellenőrzése…" : cs.reason === "min" ? t("coupon.min", { n: fmtFt(cs.coupon.minOrder) }) : t("coupon.invalid")) : "");
     return `<div class="coupon"><label class="sr-only" for="co-coupon">${esc(t("coupon.label"))}</label><div class="coupon-row"><input class="input" id="co-coupon" placeholder="${esc(t("coupon.label"))}" value="${esc(coCouponInput || coState.coupon || "")}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button class="btn btn-ghost" type="button" data-coupon-apply>${esc(t("coupon.apply"))}</button></div>${msg ? `<p class="coupon-msg" role="alert">${esc(msg)}</p>` : ""}</div>`;
   }
 
   function applyCoupon() {
     const code = String(coCouponInput || $("#co-coupon")?.value || "").trim().toUpperCase();
+    if (LOYALTY_RE.test(code)) { coCouponMsg = ""; checkPersonal(code); return; }
     const res = N.findCoupon(code, cart.subtotal());
     coCouponMsg = "";
     if (!code) return;
@@ -1621,6 +1784,7 @@
           <div class="sum-row"><span>Részösszeg</span><strong>${fmtFt(tt.subtotal)}</strong></div>
           ${tt.discount ? `<div class="sum-row discount"><span>Kedvezmény (${esc(tt.coupon.code)})</span><strong>−${fmtFt(tt.discount)}</strong></div>` : ""}
           ${tt.packDiscount ? `<div class="sum-row discount"><span>Csomagbontás kedvezmény (−${PACK_RATE}%)</span><strong>−${fmtFt(tt.packDiscount)}</strong></div>` : ""}
+          ${bulkRowsHTML(tt.bulk)}
           <div class="sum-row"><span>Szállítás</span><strong>${tt.shipping ? fmtFt(tt.shipping) : "Ingyenes"}</strong></div>
           ${tt.cod ? `<div class="sum-row"><span>Utánvételi díj</span><strong>${fmtFt(tt.cod)}</strong></div>` : ""}
           ${tt.gift ? `<div class="sum-row"><span>Ajándékcsomagolás</span><strong>${tt.giftFee ? fmtFt(tt.giftFee) : "Ingyenes"}</strong></div>` : ""}
@@ -1768,6 +1932,7 @@
     L.push("", `Részösszeg: ${fmtFt(o.subtotal)}`);
     if (o.coupon) L.push(`Kupon (${o.coupon}): ${o.discount ? `−${fmtFt(o.discount)}` : "ingyenes szállítás"}`);
     if (o.packDiscount) L.push(`Csomagbontás kedvezmény (${PACK_RATE}%): −${fmtFt(o.packDiscount)}`);
+    (o.bulk?.deals || []).forEach(d => L.push(`Mennyiségi kedvezmény – ${d.label} (${d.percent}%): −${fmtFt(d.amount)}`));
     L.push(`Szállítás (${o.shipLabel}): ${o.shipping ? fmtFt(o.shipping) : "ingyenes"}`);
     if (o.cod) L.push(`Utánvételi díj: ${fmtFt(o.cod)}`);
     if (o.gift) L.push(`Ajándékcsomagolás: ${o.giftFee ? fmtFt(o.giftFee) : "ingyenes"}${o.c.giftMessage ? ` – üzenet: „${o.c.giftMessage}”` : ""}`);
@@ -1839,7 +2004,7 @@
         const res = await fetch("/api/create-checkout-session", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", website: honey })
+          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], packToken: tt.deal?.token || "", gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", website: honey })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.url) { stockConflict(data); throw new Error(data.error || ""); }
@@ -1861,7 +2026,7 @@
         res = await fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, pay: coState.pay, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", website: honey })
+          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, pay: coState.pay, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], packToken: tt.deal?.token || "", gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", website: honey })
         });
         data = /json/.test(res.headers.get("content-type") || "") ? await res.json().catch(() => null) : null;
       } catch {}
@@ -1888,7 +2053,7 @@
       id: orderNumber(),
       createdAt: new Date().toISOString(),
       lines: lines.map(l => ({ id: l.product.id, name: l.product.name, qty: l.qty, price: l.product.price })),
-      subtotal: tt.subtotal, shipping: tt.shipping, cod: tt.cod, total: tt.total, discount: tt.discount, coupon: tt.coupon?.code || "", gift: tt.gift, giftFee: tt.giftFee, packDiscount: tt.packDiscount,
+      subtotal: tt.subtotal, shipping: tt.shipping, cod: tt.cod, total: tt.total, discount: tt.discount, coupon: tt.coupon?.code || "", gift: tt.gift, giftFee: tt.giftFee, packDiscount: tt.packDiscount, bulk: tt.bulk,
       ship: coState.ship, shipLabel: (N.shippingMethods().find(m => m.value === coState.ship)?.label || "szállítás").toLowerCase(),
       pay: coState.pay, payLabel: coState.pay === "cod" ? "utánvét" : "banki átutalás",
       c
@@ -2030,6 +2195,8 @@
 
   /* a szerver jelezte, hogy közben elfogyott: a kosarat a valós készlethez igazítjuk */
   function stockConflict(data) {
+    if (data?.packGone) clearPackDeal();
+    if (data?.coupon) { coState.coupon = ""; coPersonal = null; saveCo(); }
     if (!data || !data.productId || typeof data.left !== "number") return;
     if (data.left > 0) cart.set(data.productId, data.left); else cart.remove(data.productId);
     N.load({ fresh: true });
