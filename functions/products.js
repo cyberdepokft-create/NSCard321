@@ -1,7 +1,7 @@
 /* /products – a teljes kínálat. A régi kategória cím (/products?cat=…) 301-gyel a /kategoria/… címre visz.
  * Keresés és szűrés eredménye nem kerül a Google-be (noindex), a sima lista igen (cím, leírás, termék linkek a szerveren). */
 import { loadCatalog, SITE, absUrl } from "../lib/core.js";
-import { headRewriter, seoOf, metaDesc, catPath, productPath, visibleProducts, listSsr, breadcrumbLd, orgLd } from "../lib/seo.js";
+import { headRewriter, seoOf, metaDesc, catPath, productPath, visibleProducts, listSsr, breadcrumbLd, orgLd, isFiltered } from "../lib/seo.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
     const s = catalog.settings || {};
     const seo = seoOf(s);
     const items = visibleProducts(catalog);
-    const filtered = [...url.searchParams.keys()].some(k => !k.startsWith("utm_"));
+    const filtered = isFiltered(url);
     const canon = `${SITE}/products`;
     const ld = { "@context": "https://schema.org", "@graph": [
       { "@type": "CollectionPage", "@id": `${canon}#page`, url: canon, name: "Termékek", description: seo.productsDesc, isPartOf: { "@id": `${SITE}/#site` },

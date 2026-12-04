@@ -1,7 +1,7 @@
 /* /kategoria/<kategória> – kategória oldal szép címmel: cím, leírás, kanonikus cím, schema.org (gyűjtőoldal + lista + morzsamenü)
  * és a termékek linklistája már a szerveren. */
 import { loadCatalog, SITE, esc, absUrl } from "../../lib/core.js";
-import { headRewriter, seoOf, metaDesc, catPath, productPath, visibleProducts, visibleCats, catDesc, listSsr, breadcrumbLd, orgLd } from "../../lib/seo.js";
+import { headRewriter, seoOf, metaDesc, catPath, productPath, visibleProducts, visibleCats, catDesc, listSsr, breadcrumbLd, orgLd, isFiltered } from "../../lib/seo.js";
 
 export async function onRequestGet({ request, env, params }) {
   const url = new URL(request.url);
@@ -25,7 +25,7 @@ export async function onRequestGet({ request, env, params }) {
     const title = c.seoTitle || `${c.label} – Pokémon TCG${seo.suffix}`;
     const desc = metaDesc(catDesc(c, items, s));
     const img = absUrl(c.image || items.map(p => Array.isArray(p.images) ? p.images[0] : "").find(Boolean) || seo.image, origin);
-    const filtered = [...url.searchParams.keys()].some(k => k !== "utm_source" && !k.startsWith("utm_"));
+    const filtered = isFiltered(url);
     const ld = { "@context": "https://schema.org", "@graph": [
       { "@type": "CollectionPage", "@id": `${canon}#page`, url: canon, name: c.label, description: desc, isPartOf: { "@id": `${SITE}/#site` },
         mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.slice(0, 50).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}${productPath(p)}`, name: p.name })) } },

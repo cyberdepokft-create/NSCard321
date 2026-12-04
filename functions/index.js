@@ -1,7 +1,7 @@
 /* Kezdőlap: a cím, leírás, megosztási kép, a Google/Bing ellenőrző kód és a bolt schema.org adatai
  * (közösségi oldalak, elérhetőség) az admin SEO beállításaiból, már a szerveren. */
 import { loadCatalog, SITE, absUrl } from "../lib/core.js";
-import { headRewriter, seoOf, metaDesc, orgLd } from "../lib/seo.js";
+import { headRewriter, seoOf, metaDesc, orgLd, isFiltered } from "../lib/seo.js";
 
 export async function onRequestGet({ request, env }) {
   const asset = await env.ASSETS.fetch(request);
@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env }) {
       { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: seo.shop, inLanguage: "hu", publisher: { "@id": `${SITE}/#store` },
         potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE}/products?q={search_term_string}` }, "query-input": "required name=search_term_string" } }
     ] };
-    const filtered = [...url.searchParams.keys()].some(k => !k.startsWith("utm_") && k !== "fbclid" && k !== "gclid");
+    const filtered = isFiltered(url);
     const res = headRewriter({ title: seo.title, desc: metaDesc(seo.desc), url: `${SITE}/`, image: absUrl(seo.image, url.origin), ld, robots: filtered ? "noindex,follow" : "", verify: { google: seo.google, bing: seo.bing } }).transform(asset);
     const out = new Response(res.body, res);
     out.headers.set("Cache-Control", "public, max-age=0, s-maxage=60");

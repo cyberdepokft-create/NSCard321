@@ -52,7 +52,7 @@ assert.equal(store.contactPoint.email, "info@nscard.hu");
 assert.ok(g.find(x => x["@type"] === "WebSite").potentialAction);
 ({ text } = await get("/?q=teszt"));
 assert.match(text, /<meta name="robots" content="noindex,follow">/);
-({ text } = await get("/?utm_source=fb&fbclid=1"));
+({ text } = await get("/?utm_source=fb&fbclid=1&srsltid=x&cb=1"));
 assert.match(text, /content="index,follow/);
 
 // régi termékcím → szép cím
@@ -116,6 +116,8 @@ assert.match(head(text, /<meta name="description" content="([^"]*)"/), /^Booster
 assert.doesNotMatch(text, /Rejtett termék/);
 ({ text } = await get("/kategoria/booster?instock=1"));
 assert.match(text, /noindex,follow/);
+({ text } = await get("/kategoria/booster?srsltid=abc"));
+assert.match(text, /content="index,follow/);
 ({ res } = await get("/kategoria/nincs-ilyen"));
 assert.equal(res.status, 404);
 ({ res, text } = await get("/products"));
