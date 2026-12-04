@@ -1,7 +1,10 @@
 User-agent: *
+Allow: /
 Disallow: /admin
+Disallow: /api/
 Disallow: /checkout
 Disallow: /success
 Disallow: /cancel
+Disallow: /rendeles
 
 Sitemap: https://www.nscard.hu/sitemap.xml

@@ -23,6 +23,9 @@
   };
 
   const SOCIAL = {
+    youtube: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" stroke="currentColor" stroke-width="2"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg>',
+    discord: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 5.5 7.6 4C6 4.3 4.6 4.9 3.4 5.8 1.6 8.6 1.2 11.4 1.4 14.1c1.4 1.1 2.9 1.9 4.6 2.4l1-1.7M15.5 5.5l.9-1.5c1.6.3 3 .9 4.2 1.8 1.8 2.8 2.2 5.6 2 8.3-1.4 1.1-2.9 1.9-4.6 2.4l-1-1.7M6.5 15.2c3.6 1.5 7.4 1.5 11 0M6.5 7.6c3.6-1.3 7.4-1.3 11 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="11.5" r="1.4" fill="currentColor"/><circle cx="15" cy="11.5" r="1.4" fill="currentColor"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4l6.5 8.6L4.2 20H6l5.4-6.2L16 20h4l-6.8-9L19.2 4H17.4l-5 5.7L8 4H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
     instagram: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     tiktok: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 3 2.5 5 5.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
@@ -52,7 +55,21 @@
   ICON.bell = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   const SITE = "https://www.nscard.hu";
 
-  const productUrl = p => `/product?id=${p.id}`;
+  /* szép, kereshető címek: /termek/12-pokemon-tcg-booster, /kategoria/booster (a szerver ugyanígy képzi) */
+  const urlSlug = text => String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/g, "");
+  const productUrl = p => `/termek/${Number(p.id)}-${urlSlug(p.slug || p.name) || "termek"}`;
+  const catUrl = v => `/kategoria/${encodeURIComponent(v)}`;
+  const pageProductId = () => Number(/^\/termek\/(\d+)/.exec(location.pathname)?.[1] || new URLSearchParams(location.search).get("id"));
+  /* oldalcímek: ugyanazok, mint amiket a szerver ír (lib/seo.js), hogy a Google mindkettőben ugyanazt lássa */
+  const shopName = () => N.settings().shopName || "NS Card";
+  const titleFor = {
+    product: p => p.seoTitle || `${/pok[eé]mon/i.test(p.name) ? p.name : `${p.name} – Pokémon TCG`} – ${shopName()}`,
+    cat: value => { const c = (N.settings().categories || []).find(x => x.value === value); return c?.seoTitle || `${c?.label || N.categoryLabel(value)} – Pokémon TCG – ${shopName()}`; },
+    all: () => N.settings().seoProductsTitle || `Pokémon TCG termékek – booster, ETB, tin | ${shopName()}`,
+    blog: () => N.settings().seoBlogTitle || `Pokémon TCG cikkek és útmutatók – ${shopName()}`
+  };
+  const pathCat = () => { const m = /^\/kategoria\/([^/?#]+)/.exec(location.pathname); try { return m ? decodeURIComponent(m[1]) : ""; } catch { return ""; } };
   const favBtn = (p, cls = "fav") => `<button class="${cls}" type="button" data-fav="${p.id}" aria-pressed="${N.favorites.has(p.id)}" aria-label="${esc(t("fav.add"))}: ${esc(p.name)}">${ICON.heart}${cls === "fav" ? "" : `<span data-fav-label>${esc(N.favorites.has(p.id) ? t("fav.added") : t("fav.add"))}</span>`}</button>`;
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -236,7 +253,7 @@
       cats.hidden = !!q;
       if (!q) {
         const top = N.products().filter(p => N.isBuyable(p) && (p.flags.includes("home") || p.flags.includes("popular"))).slice(0, 4);
-        cats.innerHTML = (list.length ? `<h2>${esc(t("search.popular"))}</h2><div class="sheet-cats">${list.map(c => `<a href="/products?cat=${esc(c.value)}" style="--c:${esc(c.color)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : ""}<span><b>${esc(c.label)}</b><small>${c.count} termék</small></span></a>`).join("")}</div>` : "")
+        cats.innerHTML = (list.length ? `<h2>${esc(t("search.popular"))}</h2><div class="sheet-cats">${list.map(c => `<a href="${catUrl(c.value)}" style="--c:${esc(c.color)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : ""}<span><b>${esc(c.label)}</b><small>${c.count} termék</small></span></a>`).join("")}</div>` : "")
           + (top.length ? `<h2>${esc(t("featured.title"))}</h2><div class="suggest">${top.map(resultRow).join("")}</div>` : "");
       }
     }
@@ -333,6 +350,53 @@
   const bulkRowsHTML = b => (b?.deals || []).map(d => `<div class="sum-row discount" title="${esc(d.label)}"><span>Mennyiségi kedvezmény (−${d.percent}%)</span><strong>−${fmtFt(d.amount)}</strong></div>`).join("");
   const bulkNextHTML = b => b?.next && b.next.missing > 0 && b.next.missing <= Math.max(3, Math.ceil(b.next.minQty / 2))
     ? `<div class="free-ship bulk-next">Még ${b.next.missing} db ${esc(b.next.label.toLowerCase())}, és −${b.next.percent}% jár rájuk.<div class="bar"><i style="width:${Math.round((b.next.minQty - b.next.missing) / b.next.minQty * 100)}%"></i></div></div>` : "";
+
+  /* közösségi oldalak (az adminban megadott linkek) */
+  const SOCIAL_LIST = [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["youtube", "YouTube"], ["discord", "Discord"], ["x", "X"]];
+  const socialLinks = s => SOCIAL_LIST.map(([k, label]) => [k, label, String(s[k] || "").trim()]).filter(([, , u]) => /^https?:\/\/[^\s]+$/i.test(u));
+  /* megosztás gombok: Facebook, Messenger, WhatsApp, Viber, X, e-mail, link másolása (+ a telefon saját megosztója) */
+  const SHARE_ICO = {
+    facebook: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    messenger: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3C7 3 3 6.7 3 11.4c0 2.6 1.2 4.9 3.2 6.4V21l2.9-1.6c.9.3 1.9.4 2.9.4 5 0 9-3.7 9-8.4S17 3 12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m7.5 13.5 3-3.2 2.2 2.2 3.8-2.2-3 3.2-2.2-2.2-3.8 2.2Z" fill="currentColor"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l1.2-3.8A8.5 8.5 0 1 1 8 19l-4 1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.5c0 3.2 3.3 6.5 6.5 6.5l1-1.4-1.9-1-1 .8c-1.1-.4-2.1-1.4-2.5-2.5l.8-1-1-1.9L9 8.5Z" fill="currentColor"/></svg>',
+    viber: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3c-5 0-8 1.8-8 7.5 0 3 .9 4.9 2.6 6V20l2.6-2.3c.9.1 1.8.2 2.8.2 5 0 8-1.8 8-7.4S17 3 12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.3 8.2c-.4.4-.5 1 0 2 .7 1.4 1.8 2.6 3.3 3.3 1 .5 1.6.4 2-.1l.4-.6-1.5-1-.7.5c-.8-.3-1.5-1-1.8-1.8l.5-.7-1-1.5-.6.4ZM13 7.2a3 3 0 0 1 2.8 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4l6.5 8.6L4.2 20H6l5.4-6.2L16 20h4l-6.8-9L19.2 4H17.4l-5 5.7L8 4H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  function shareBarHTML(title, url = location.href.split("#")[0]) {
+    const u = encodeURIComponent(url), tt = encodeURIComponent(title);
+    const items = [
+      ["facebook", "Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+      ...(isPhone() ? [["messenger", "Messenger", `fb-messenger://share/?link=${u}`]] : []),
+      ["whatsapp", "WhatsApp", `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`],
+      ...(isPhone() ? [["viber", "Viber", `viber://forward?text=${encodeURIComponent(`${title} ${url}`)}`]] : []),
+      ["x", "X", `https://twitter.com/intent/tweet?url=${u}&text=${tt}`],
+      ["mail", "E-mail", `mailto:?subject=${tt}&body=${encodeURIComponent(`${title}\n${url}`)}`]
+    ];
+    return `<div class="share-bar" role="group" aria-label="Megosztás">
+      <span class="share-label">Megosztás:</span>
+      ${items.map(([k, label, href]) => `<a class="share-btn s-${k}" href="${esc(href)}" ${/^https/.test(href) ? 'target="_blank" rel="noopener"' : ""} aria-label="Megosztás: ${label}" title="${label}" data-share-net="${k}">${SHARE_ICO[k]}</a>`).join("")}
+      <button class="share-btn s-link" type="button" data-copy-link="${esc(url)}" aria-label="Link másolása" title="Link másolása">${SHARE_ICO.link}</button>
+      ${navigator.share && isPhone() ? `<button class="share-btn s-native" type="button" data-native-share="${esc(url)}" data-title="${esc(title)}" aria-label="Továbbiak" title="Továbbiak">${ICON.share}</button>` : ""}
+    </div>`;
+  }
+  document.addEventListener("click", e => {
+    const c = e.target.closest?.("[data-copy-link]");
+    if (c) {
+      const url = c.dataset.copyLink;
+      (navigator.clipboard?.writeText(url) || Promise.reject()).then(() => toast("A link a vágólapra került."), () => toast(url));
+      return;
+    }
+    const n = e.target.closest?.("[data-native-share]");
+    if (n) navigator.share?.({ title: n.dataset.title, url: n.dataset.nativeShare }).catch(() => {});
+    const w = e.target.closest?.("a[data-share-net]");
+    if (w && /^https:/.test(w.href) && !isPhone() && ["facebook", "x"].includes(w.dataset.shareNet)) {
+      e.preventDefault();
+      window.open(w.href, "nscshare", "width=640,height=560,noopener");
+    }
+  });
 
   /* termékoldal: „10 db Booster Packtól −10%” */
   function bulkHintHTML(p) {
@@ -560,14 +624,14 @@
     const cats = categoriesWithCounts();
     const favN = N.favorites.list().filter(id => N.byId(id)).length;
     const menuCats = $("[data-menu-cats]");
-    if (menuCats) menuCats.innerHTML = (favN ? `<a href="/products?fav=1"><span>${esc(t("fav.title"))}</span><span>${favN}</span></a>` : "") + (cats.length ? `<p>${esc(t("cats.title"))}</p>${cats.map(c => `<a href="/products?cat=${esc(c.value)}" style="--c:${esc(c.color)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : ""}<span class="mc-name">${esc(c.label)}</span><span>${c.count}</span></a>`).join("")}` : "") + (installEvt ? `<button class="btn btn-ghost btn-block" type="button" data-install style="margin-top:14px">Telepítés a kezdőképernyőre</button>` : "");
+    if (menuCats) menuCats.innerHTML = (favN ? `<a href="/products?fav=1"><span>${esc(t("fav.title"))}</span><span>${favN}</span></a>` : "") + (cats.length ? `<p>${esc(t("cats.title"))}</p>${cats.map(c => `<a href="${catUrl(c.value)}" style="--c:${esc(c.color)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : ""}<span class="mc-name">${esc(c.label)}</span><span>${c.count}</span></a>`).join("")}` : "") + (installEvt ? `<button class="btn btn-ghost btn-block" type="button" data-install style="margin-top:14px">Telepítés a kezdőképernyőre</button>` : "");
     const mega = $("[data-mega-body]");
     if (mega) {
       const all = N.products();
       const saleN = all.filter(p => p.oldPrice || p.flags.includes("sale")).length;
       const newN = all.filter(p => p.flags.includes("new")).length;
       const soonN = all.filter(N.isSoon).length;
-      mega.innerHTML = `<div class="mega-cats">${cats.map(c => `<a href="/products?cat=${esc(c.value)}" style="--c:${esc(c.color)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : "<span></span>"}<span><b>${esc(c.label)}</b><small>${c.count} termék${c.from ? ` · ${fmtFt(c.from)}-tól` : ""}</small></span></a>`).join("")}</div>
+      mega.innerHTML = `<div class="mega-cats">${cats.map(c => `<a href="${catUrl(c.value)}" style="--c:${esc(c.color)}">${catThumb(c) ? `<img src="${esc(catThumb(c))}" alt="" loading="lazy">` : "<span></span>"}<span><b>${esc(c.label)}</b><small>${c.count} termék${c.from ? ` · ${fmtFt(c.from)}-tól` : ""}</small></span></a>`).join("")}</div>
         <div class="mega-side"><h3>Gyors szűrők</h3>
           <a href="/products">${esc(t("link.all"))}<span>${all.length}</span></a>
           ${newN ? `<a href="/products?sort=newest">Újdonságok<span>${newN}</span></a>` : ""}
@@ -577,7 +641,7 @@
         </div>`;
     }
     const footCats = $("[data-foot-cats]");
-    if (footCats) footCats.innerHTML = `<li><a href="/products">${esc(t("link.all"))}</a></li>` + cats.map(c => `<li><a href="/products?cat=${esc(c.value)}">${esc(c.label)}</a></li>`).join("");
+    if (footCats) footCats.innerHTML = `<li><a href="/products">${esc(t("link.all"))}</a></li>` + cats.map(c => `<li><a href="${catUrl(c.value)}">${esc(c.label)}</a></li>`).join("");
     const pages = s.pages || {};
     const hasCompany = !!(s.companyName || s.email || s.phone);
     const help = $("[data-foot-help]");
@@ -606,13 +670,18 @@
       footContact.innerHTML = items.join("") || "<li>Hamarosan</li>";
     }
     const social = $("[data-social]");
+    const follows = socialLinks(s);
     if (social) {
-      const links = [["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"]]
-        .filter(([k]) => /^https?:\/\//i.test(s[k] || ""))
-        .map(([k, label]) => `<a href="${esc(s[k])}" target="_blank" rel="noopener" aria-label="${label}">${SOCIAL[k]}</a>`);
-      social.innerHTML = links.join("");
-      social.hidden = !links.length;
+      social.innerHTML = follows.map(([k, label, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener me" aria-label="${label}" title="${label}">${SOCIAL[k]}</a>`).join("");
+      social.hidden = !follows.length;
     }
+    /* „Kövess minket” gombok: kapcsolat rész, mobil menü (és ahol [data-follow] van) */
+    const menu = $("#menu [data-menu-cats]");
+    if (menu && !$("#menu [data-follow]")) menu.insertAdjacentHTML("afterend", '<div class="follow follow-menu" data-follow hidden></div>');
+    $$("[data-follow]").forEach(box => {
+      box.innerHTML = follows.length ? `<p class="follow-title">Kövess minket</p><div class="follow-row">${follows.map(([k, label, url]) => `<a class="follow-btn f-${k}" href="${esc(url)}" target="_blank" rel="noopener me">${SOCIAL[k]}<span>${label}</span></a>`).join("")}</div>` : "";
+      box.hidden = !follows.length;
+    });
     const fn = $("[data-foot-news]");
     if (fn) {
       const on = !!N.live.features?.db;
@@ -813,7 +882,7 @@
         const art = c.cover ? `<span class="cat-art cover"><img src="${esc(c.cover)}" alt="" loading="lazy"></span>`
           : `<span class="cat-art">${c.imgs.slice(0, 3).map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</span>`;
         const cls = layout[i].join(" ");
-        return `<a class="cat-card ${cls}" href="/products?cat=${esc(c.value)}" style="--c:${esc(c.color)}">
+        return `<a class="cat-card ${cls}" href="${catUrl(c.value)}" style="--c:${esc(c.color)}">
           ${art}<span class="cat-go">${ICON.arrow}</span>
           <strong>${esc(c.label)}</strong>
           <small>${c.count} termék${c.from ? ` · <b>${fmtFt(c.from)}</b>-tól` : ""}</small>
@@ -1236,7 +1305,7 @@
 
   function readFilters() {
     const u = new URLSearchParams(location.search);
-    filters.cat = u.get("cat") || "all";
+    filters.cat = pathCat() || u.get("cat") || "all";
     filters.q = u.get("q") || "";
     filters.sort = u.get("sort") || "featured";
     filters.instock = u.get("instock") === "1";
@@ -1253,7 +1322,6 @@
   function writeFilters() {
     if (page !== "products") return;
     const u = new URLSearchParams();
-    if (filters.cat !== "all") u.set("cat", filters.cat);
     if (filters.q) u.set("q", filters.q);
     if (filters.sort !== "featured") u.set("sort", filters.sort);
     ["instock", "soon", "sale", "pre"].forEach(k => filters[k] && u.set(k, "1"));
@@ -1264,7 +1332,7 @@
     if (filters.fav) u.set("fav", "1");
     if (filters.set) u.set("set", filters.set);
     const qs = u.toString();
-    history.replaceState(null, "", qs ? `?${qs}` : location.pathname);
+    history.replaceState(null, "", `${filters.cat !== "all" ? catUrl(filters.cat) : "/products"}${qs ? `?${qs}` : ""}`);
   }
 
   function filtered() {
@@ -1373,7 +1441,9 @@
     const catLabel = filters.fav ? t("fav.title") : filters.cat === "all" ? t("products.title") : N.categoryLabel(filters.cat);
     $("[data-list-title]").textContent = catLabel;
     $("[data-crumb-current]").textContent = catLabel;
-    document.title = `${catLabel} – NS Card`;
+    document.title = filters.fav || filters.q ? `${filters.q ? `„${filters.q}” – keresés` : catLabel} – ${shopName()}` : filters.cat === "all" ? titleFor.all() : titleFor.cat(filters.cat);
+    const can = $('link[rel="canonical"]');
+    if (can && !filters.fav) can.href = `${SITE}${filters.cat === "all" ? "/products" : catUrl(filters.cat)}`;
 
     const list = filtered();
     const countEl = $("[data-count]");
@@ -1424,7 +1494,7 @@
 
   /* keresőknek: kanonikus cím és termék adatok (schema.org) */
   function productMeta(p) {
-    const url = `${SITE}/product?id=${p.id}`;
+    const url = `${SITE}${productUrl(p)}`;
     let can = $('link[rel="canonical"]');
     if (!can) { can = document.createElement("link"); can.rel = "canonical"; document.head.appendChild(can); }
     can.href = url;
@@ -1441,15 +1511,16 @@
     if (p.ean) ld.gtin13 = p.ean;
     const rr = N.rating(p.id);
     if (rr) ld.aggregateRating = { "@type": "AggregateRating", ratingValue: rr.avg, reviewCount: rr.count, bestRating: 5, worstRating: 1 };
-    let tag = $("#pdp-ld");
-    if (!tag) { tag = document.createElement("script"); tag.type = "application/ld+json"; tag.id = "pdp-ld"; document.head.appendChild(tag); }
-    tag.textContent = JSON.stringify([ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    /* ha a szerver már beírta a teljes schema.org adatot, nem duplikáljuk */
+    let tag = $("script[data-ssr]") ? null : $("#pdp-ld");
+    if (!tag && !$("script[data-ssr]")) { tag = document.createElement("script"); tag.type = "application/ld+json"; tag.id = "pdp-ld"; document.head.appendChild(tag); }
+    if (tag) tag.textContent = JSON.stringify([ld, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Kezdőlap", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: N.categoryLabel(p.category), item: `${SITE}/products?cat=${encodeURIComponent(p.category)}` },
+      { "@type": "ListItem", position: 2, name: N.categoryLabel(p.category), item: `${SITE}${catUrl(p.category)}` },
       { "@type": "ListItem", position: 3, name: p.name, item: url }
     ] }]);
     const og = (prop, val) => { let m = $(`meta[property="${prop}"]`); if (!m) { m = document.createElement("meta"); m.setAttribute("property", prop); document.head.appendChild(m); } m.setAttribute("content", val); };
-    og("og:title", `${p.name} – NS Card`);
+    og("og:title", titleFor.product(p));
     og("og:url", url);
     if (abs) og("og:image", abs);
   }
@@ -1457,7 +1528,7 @@
   /* képnagyító */
   let lbIndex = 0;
   function openLightbox(i = 0) {
-    const p = N.byId(Number(new URLSearchParams(location.search).get("id")));
+    const p = N.byId(pageProductId());
     if (!p || !p.images.length) return;
     closeLightbox();
     lbIndex = i;
@@ -1507,7 +1578,7 @@
   const currentSlideImg = () => $$("[data-track] img")[pdpImage] || $("[data-track] img");
 
   function renderProduct() {
-    const id = Number(new URLSearchParams(location.search).get("id"));
+    const id = pageProductId();
     const p = N.byId(id);
     const box = $("[data-pdp]");
     if (!box) return;
@@ -1520,11 +1591,12 @@
       return;
     }
     if (pdpId !== p.id) { pdpId = p.id; pdpImage = 0; pdpQty = 1; }
-    document.title = `${p.name} – NS Card`;
+    document.title = titleFor.product(p);
+    if (location.pathname !== productUrl(p)) history.replaceState(null, "", `${productUrl(p)}${location.hash}`);
     const md = $('meta[name="description"]');
     if (md) md.setAttribute("content", (p.description || `${p.name} – ${N.categoryLabel(p.category)} az NS Card webshopban. Ár: ${fmtFt(p.price)}.`).slice(0, 160));
 
-    $("[data-crumbs]").innerHTML = `<li><a href="/">${esc(t("nav.home"))}</a></li><li><a href="/products?cat=${esc(p.category)}">${esc(N.categoryLabel(p.category))}</a></li><li aria-current="page">${esc(p.name)}</li>`;
+    $("[data-crumbs]").innerHTML = `<li><a href="/">${esc(t("nav.home"))}</a></li><li><a href="${catUrl(p.category)}">${esc(N.categoryLabel(p.category))}</a></li><li aria-current="page">${esc(p.name)}</li>`;
     const st = N.stockInfo(p);
     const buyable = N.isBuyable(p);
     const inCart = cart.qtyOf(p.id);
@@ -1567,8 +1639,8 @@
             </div>${p.maxPerOrder > 0 ? `<p class="limit-note">${ICON.shield}Rendelésenként legfeljebb ${p.maxPerOrder} db – hogy mindenkinek jusson.</p>` : ""}` : N.live.features?.db ? `<div data-notify-slot></div>` : `${s.email ? `<a class="btn btn-ghost" href="mailto:${esc(s.email)}?subject=${encodeURIComponent(`Értesítés kérése: ${p.name}`)}&body=${encodeURIComponent(`Kérem, értesítsenek, ha a(z) ${p.name} rendelhető lesz.\n\nKöszönöm!`)}">${ICON.mail}${esc(t("notify.button"))}</a>` : ""}<div class="notice">${N.isSoon(p) ? "Ez a termék hamarosan érkezik, még nem rendelhető." : "Ez a termék jelenleg elfogyott."}${s.email ? ` Írj nekünk a <a href="mailto:${esc(s.email)}?subject=${encodeURIComponent(`Érdeklődés: ${p.name}`)}">${esc(s.email)}</a> címre, és szólunk, ha elérhető.` : ""}</div>`}
           <div class="pdp-tools">
             ${favBtn(p, "btn btn-ghost btn-sm")}
-            <button class="btn btn-ghost btn-sm" type="button" data-share>${ICON.share}${esc(t("pdp.share"))}</button>
           </div>
+          ${shareBarHTML(`${p.name} – ${fmtFt(p.price)} | NS Card`)}
           <div class="perks">
             <div>${ICON.shield}<strong>${esc(t("perk.1"))}</strong><span>${esc(t("perk.1.text"))}</span></div>
             <div>${ICON.truck}<strong>${esc(t("perk.2"))}</strong><span>${esc(shipShortLabel())}${s.freeShippingFrom > 0 ? `, ${fmtFt(s.freeShippingFrom)} felett ingyenes` : ""}${s.deliveryText ? ` · ${esc(s.deliveryText)}` : ""}</span></div>
@@ -1652,7 +1724,7 @@
     document.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
-      const p = N.byId(Number(new URLSearchParams(location.search).get("id")));
+      const p = N.byId(pageProductId());
       if (!p) return;
       if (b.matches("[data-thumb]")) setSlide(Number(b.dataset.thumb));
       else if (b.matches("[data-zoom-open]")) openLightbox(pdpImage);
@@ -2473,7 +2545,7 @@
     const title = $("[data-blog-title]"), crumb = $("[data-blog-crumb]");
     document.body.classList.toggle("is-article", !!slug);
     if (!slug) {
-      document.title = `${t("blog.page")} – NS Card`;
+      document.title = titleFor.blog();
       if (title) title.textContent = t("blog.page");
       if (crumb) crumb.innerHTML = `<li><a href="/">${esc(t("nav.home"))}</a></li><li aria-current="page">${esc(t("blog.page"))}</li>`;
       if (!posts.length) { box.innerHTML = emptyHTML("Még nincs cikk", "Hamarosan jönnek az első útmutatók.", `<a class="btn btn-primary" href="/products">${esc(t("hero.cta"))}</a>`); return; }
@@ -2495,7 +2567,7 @@
       if (N.data && N.data.source !== "cache") box.innerHTML = emptyHTML("A cikk nem található", "Lehet, hogy átneveztük vagy lekerült.", '<a class="btn btn-primary" href="/blog">Összes cikk</a>');
       return;
     }
-    document.title = `${x.title} – NS Card`;
+    document.title = x.seoTitle || `${x.title} – ${shopName()}`;
     if (title) title.textContent = x.title;
     if (crumb) crumb.innerHTML = `<li><a href="/">${esc(t("nav.home"))}</a></li><li><a href="/blog">${esc(t("blog.page"))}</a></li><li aria-current="page">${esc(x.title)}</li>`;
     const i = posts.indexOf(x);
@@ -2515,7 +2587,8 @@
         <article class="post panel prose">
           ${toc ? `<details class="toc toc-m"><summary>Tartalom</summary>${toc}</details>` : ""}
           ${body}
-          <div class="post-share"><button class="btn btn-ghost btn-sm" type="button" data-share-post>${ICON.share}Megosztás</button><a class="btn btn-primary btn-sm" href="/products">${esc(t("hero.cta"))}</a></div>
+          <div class="post-share">${shareBarHTML(x.title)}<a class="btn btn-primary btn-sm" href="/products">${esc(t("hero.cta"))}</a></div>
+          <div class="follow follow-post" data-follow hidden></div>
         </article>
         ${toc || rel.length ? `<aside class="post-aside">
           ${toc ? `<nav class="toc toc-d panel" aria-label="Tartalom"><h2>Tartalom</h2>${toc}</nav>` : ""}

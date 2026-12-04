@@ -17,6 +17,8 @@
  * POST   notify {ids:[…]}                  „újra kapható” levelek
  * GET    integrations                      beállított szolgáltatások állapota
  * GET    backup  ·  POST backup             teljes adatmentés letöltése · mentés azonnali elküldése e-mailben
+ * GET    export                            MINDEN egy JSON-ban: katalógus + adatbázis + levélsablonok
+ * …      mail/…                            levelezés (lib/mailbox.js): folders, list, message, attachment, flag, move, send, settings, contact(s)
  * GET    coupons  ·  DELETE coupons/CODE   hűségkuponok
  * GET    github                            a bolt repója (a szerver GITHUB_TOKEN-jével)
  * GET|PUT github/contents/PATH             katalógus és képek olvasása/írása – csak a katalógus mappájában
@@ -32,6 +34,8 @@ import { szamlazzCheck, invoicePdf } from "../../../lib/szamlazz.js";
 import { issueInvoice, invoiceProvider, PROVIDERS } from "../../../lib/invoicing.js";
 import { exportAll, runBackup, metaGet, budapestNow } from "../../../lib/backup.js";
 import { issueLoyalty } from "../../../lib/extras.js";
+import { handleMail, mailSettings } from "../../../lib/mailbox.js";
+import { pingIndexNow } from "../../../lib/seo.js";
 
 const csvCell = v => { const s = String(v ?? ""); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const csv = (rows, name) => new Response("﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n"), {
@@ -118,10 +122,15 @@ async function keepUnknownSettings(target, cfg, env, contentB64) {
   const res = await fetch(`${target}?ref=${encodeURIComponent(cfg.branch)}`, { headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "nscard-webshop" } });
   if (!res.ok) return contentB64;
   const current = JSON.parse(await res.text());
-  const missing = Object.keys(current?.settings || {}).filter(k => !(k in incoming.settings));
-  if (!missing.length) return contentB64;
-  for (const k of missing) incoming.settings[k] = current.settings[k];
-  return textToB64(JSON.stringify(incoming, null, 2));
+  let changed = false;
+  const fill = (to, from) => { if (!to || !from || typeof to !== "object") return; for (const k of Object.keys(from)) if (!(k in to)) { to[k] = from[k]; changed = true; } };
+  fill(incoming.settings, current?.settings);
+  /* termékek és kategóriák új mezői (pl. SEO cím/leírás) is megmaradnak, ha egy régi admin lap nem ismeri őket */
+  const curProducts = new Map((Array.isArray(current?.products) ? current.products : []).map(p => [Number(p?.id), p]));
+  for (const p of Array.isArray(incoming.products) ? incoming.products : []) fill(p, curProducts.get(Number(p?.id)));
+  const curCats = new Map((Array.isArray(current?.settings?.categories) ? current.settings.categories : []).map(c => [c?.value, c]));
+  for (const c of Array.isArray(incoming.settings.categories) ? incoming.settings.categories : []) fill(c, curCats.get(c?.value));
+  return changed ? textToB64(JSON.stringify(incoming, null, 2)) : contentB64;
 }
 
 export async function onRequest({ request, env, params }) {
@@ -163,10 +172,33 @@ export async function onRequest({ request, env, params }) {
     return r.ok ? json({ ok: true, to, from: fromOf(env, s) }) : json({ error: r.error || "A küldés nem sikerült." }, 502);
   }
 
+  /* levelezés: olvasás IMAP-on (adatbázis nélkül is), küldés, aláírás és sablonok */
+  if (head === "seo" && id === "indexnow" && method === "POST") {
+    try {
+      const cat = await loadCatalog(request, env, { fresh: true });
+      const r = await pingIndexNow(cat);
+      return json({ ...r, error: r.ok ? "" : r.status === 403 ? "A keresők még nem érik el a kulcsfájlt (próbáld a telepítés után pár perccel)." : r.status === 429 ? "Túl sok értesítés rövid idő alatt – próbáld később." : `A keresők válasza: ${r.status}` });
+    } catch (err) {
+      return json({ ok: false, error: "Nem sikerült elérni az IndexNow szolgáltatást." }, 502);
+    }
+  }
+  if (head === "mail") {
+    const DBm = await getDb(env).catch(() => null);
+    const cat = await loadCatalog(request, env).catch(() => ({ settings: {} }));
+    return handleMail({ request, env, DB: DBm, s: cat.settings || {}, base, rest: parts.slice(1), method, readJson });
+  }
+
   const DB = await getDb(env).catch(() => null);
   if (!DB) return json({ error: "Nincs adatbázis. Cloudflare → nscard-webshop → Settings → Bindings → D1 database, név: DB.", nodb: true }, 503);
   const catalog = await loadCatalog(request, env);
   const s = catalog.settings || {};
+
+  /* teljes export: katalógus (termékek, beállítások, oldalak, cikkek) + adatbázis + levélsablonok egy JSON fájlban */
+  if (head === "export" && method === "GET") {
+    const fresh = await loadCatalog(request, env, { fresh: true }).catch(() => catalog);
+    const data = { kind: "nscard-export", version: 1, createdAt: nowIso(), site: base, catalog: fresh, database: (await exportAll(DB)).tables, mail: await mailSettings(DB, s, env) };
+    return new Response(JSON.stringify(data, null, 1), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="nscard-teljes-export-${budapestNow().day}.json"`, "Cache-Control": "no-store" } });
+  }
 
   if (head === "backup-state" && method === "GET") return json(await backupState(env, s));
   if (head === "backup" && method === "GET") {

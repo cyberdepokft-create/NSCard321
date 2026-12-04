@@ -44,6 +44,18 @@
     instagram: "",
     facebook: "",
     tiktok: "",
+    youtube: "",
+    discord: "",
+    x: "",
+    seoTitle: "",
+    seoDesc: "",
+    seoProductsTitle: "",
+    seoProductsDesc: "",
+    seoBlogTitle: "",
+    seoBlogDesc: "",
+    seoImage: "",
+    seoGoogle: "",
+    seoBing: "",
     announcement: "",
     shipHome: true,
     shippingHome: 2500,
@@ -195,7 +207,10 @@
       rarity: String(r.rarity || "").trim().slice(0, 40),
       grade: String(r.grade || "").trim().slice(0, 24),
       ean: /^\d{8,14}$/.test(String(r.ean || "").trim()) ? String(r.ean).trim() : "",
-      maxPerOrder: Math.min(99, int(r.maxPerOrder))
+      maxPerOrder: Math.min(99, int(r.maxPerOrder)),
+      slug: urlSlug(r.slug),
+      seoTitle: String(r.seoTitle || "").replace(/\s+/g, " ").trim().slice(0, 90),
+      seoDesc: String(r.seoDesc || "").replace(/\s+/g, " ").trim().slice(0, 320)
     };
   }
 
@@ -234,6 +249,11 @@
     s.szamlazzPrefix = /^[A-Za-z0-9]{1,10}$/.test(s.szamlazzPrefix) ? s.szamlazzPrefix : "";
     if (!/^\d{4}-\d{2}-\d{2}T/.test(s.stockSyncedAt)) s.stockSyncedAt = "";
     s.analyticsToken = /^[a-f0-9]{32}$/i.test(s.analyticsToken) ? s.analyticsToken : "";
+    for (const k of ["seoTitle", "seoProductsTitle", "seoBlogTitle"]) s[k] = s[k].replace(/\s+/g, " ").slice(0, 90);
+    for (const k of ["seoDesc", "seoProductsDesc", "seoBlogDesc"]) s[k] = s[k].replace(/\s+/g, " ").slice(0, 320);
+    s.seoImage = s.seoImage.slice(0, 600);
+    /* ellenőrző kód: a teljes <meta …> sort is elfogadjuk, abból kivesszük a content értékét */
+    for (const k of ["seoGoogle", "seoBing"]) s[k] = (/content=["']([^"']+)["']/i.exec(s[k])?.[1] || s[k]).replace(/[^\w-]/g, "").slice(0, 100);
     s.posts = sanitizePosts(r.posts);
     s.releases = sanitizeReleases(r.releases);
     s.texts = sanitizeTexts(r.texts, r);
@@ -602,6 +622,12 @@
     return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
   }
+  /* termék webcím (a szerver lib/core.js urlSlug-jával azonos) */
+  function urlSlug(text) {
+    return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/g, "");
+  }
+  const productPath = p => `/termek/${Number(p.id)}-${urlSlug(p.slug || p.name) || "termek"}`;
 
   function sanitizeCategories(raw) {
     const list = Array.isArray(raw) ? raw : DEFAULT_CATEGORIES;
@@ -615,7 +641,9 @@
       const color = /^#[0-9a-f]{6}$/i.test(String(c?.color || "")) ? String(c.color).toLowerCase() : "";
       const image = String(c?.image || "").trim().slice(0, 600);
       const desc = String(c?.desc || "").trim().slice(0, 160);
-      out.push({ value, label, hidden: !!c?.hidden, color, image, desc });
+      const seoTitle = String(c?.seoTitle || "").replace(/\s+/g, " ").trim().slice(0, 90);
+      const seoDesc = String(c?.seoDesc || "").replace(/\s+/g, " ").trim().slice(0, 320);
+      out.push({ value, label, hidden: !!c?.hidden, color, image, desc, seoTitle, seoDesc });
     }
     return out.length ? out : DEFAULT_CATEGORIES.map(c => ({ value: c.value, label: c.label, hidden: false }));
   }
@@ -881,7 +909,7 @@
     t, sanitizeTheme, sanitizeTexts, themeVars, applyTheme, setPreview,
     categoryMeta, CAT_TINTS, sanitizeFaq, CONDITIONS, LANGS, sanitizePosts, sanitizeReleases, isPreorder, rating, fmtDate, fetchLive,
     get live() { return live; }, INFO_PAGES, sanitizeCoupons, sanitizeBulkDeals, bulkDealsFor, sanitizePages, couponDiscount, findCoupon, mdToHtml, favorites, recent,
-    store, clone, fmtFt, esc, int, categoryLabel, categories, imageUrl, slugify,
+    store, clone, fmtFt, esc, int, categoryLabel, categories, imageUrl, slugify, urlSlug, productPath,
     sanitizeProduct, sanitizeCatalog, sanitizeSettings, sanitizeCategories, sanitizePayload, buildPayload,
     normalizeRemote, rawUrl, resolveRemote, setLocalRemote, fetchWithTimeout, fetchPublished,
     ready, load,

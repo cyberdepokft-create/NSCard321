@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/assets/css/admin.css?v=5.5.1">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=5.6.0">
 </head>
 <body>
   <!-- Belépés -->
@@ -51,11 +51,13 @@
         <p class="nav-label">Bolt</p>
         <a href="#attekintes" data-view-link="attekintes"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-16v4h6V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nav-txt">Áttekintés</span></a>
         <a href="#rendelesek" data-view-link="rendelesek"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7l2-4Zm-2 4h16M9 11a3 3 0 0 0 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="nav-txt">Rendelések</span><b class="nav-badge hot" data-nav-orders hidden></b></a>
+        <a href="#levelek" data-view-link="levelek"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-txt">Levelek</span><b class="nav-badge hot" data-nav-mail hidden></b></a>
         <a href="#termekek" data-view-link="termekek"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nav-txt">Termékek</span><b class="nav-badge" data-nav-count></b></a>
         <a href="#kategoriak" data-view-link="kategoriak"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nav-txt">Kategóriák</span><b class="nav-badge" data-nav-cat-count></b></a>
         <a href="#oldalak" data-view-link="oldalak"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M9 13h7M9 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="nav-txt">Oldalak</span></a>
         <a href="#tartalom" data-view-link="tartalom"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="nav-txt">Cikkek és naptár</span></a>
         <a href="#kozosseg" data-view-link="kozosseg"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9.5 9.2 1.3 1.3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-txt">Közösség</span><b class="nav-badge" data-nav-community hidden></b></a>
+        <a href="#seo" data-view-link="seo"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5M8 11.5l2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-txt">SEO és Google</span></a>
         <p class="nav-label" data-pro>Testreszabás</p>
         <a href="#megjelenes" data-view-link="megjelenes" data-pro><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></span><span class="nav-txt">Megjelenés</span><b class="pro-tag">Haladó</b></a>
         <p class="nav-label">Rendszer</p>
@@ -84,6 +86,7 @@
         </div>
         <div class="topbar-actions">
           <span class="status-pill" data-status-pill>…</span>
+          <button class="icon-btn hide-mobile" type="button" data-full-export aria-label="Teljes export (JSON)" title="Teljes export: minden adat egy JSON fájlban"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <a class="icon-btn hide-mobile" href="/" target="_blank" rel="noopener" aria-label="Bolt megnyitása új lapon" title="Bolt megnyitása"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-4H5L4 9Zm0 0v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
           <button class="btn btn-primary btn-sm publish-btn" type="button" data-publish><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-publish-label>Publikálás</span></button>
           <button class="icon-btn only-mobile" type="button" data-mobile-more aria-label="További lehetőségek" aria-expanded="false" aria-controls="more-sheet">
@@ -209,8 +212,11 @@
                 <div class="field"><label for="s-instagram">Instagram link</label><input class="input" id="s-instagram" name="instagram" type="url" placeholder="https://instagram.com/…"></div>
                 <div class="field"><label for="s-facebook">Facebook link</label><input class="input" id="s-facebook" name="facebook" type="url" placeholder="https://facebook.com/…"></div>
                 <div class="field"><label for="s-tiktok">TikTok link</label><input class="input" id="s-tiktok" name="tiktok" type="url" placeholder="https://tiktok.com/@…"></div>
+                <div class="field"><label for="s-youtube">YouTube link</label><input class="input" id="s-youtube" name="youtube" type="url" placeholder="https://youtube.com/@…"></div>
+                <div class="field"><label for="s-discord">Discord meghívó</label><input class="input" id="s-discord" name="discord" type="url" placeholder="https://discord.gg/…"></div>
+                <div class="field"><label for="s-x">X (Twitter) link</label><input class="input" id="s-x" name="x" type="url" placeholder="https://x.com/…"></div>
               </div>
-              <span class="hint">A kitöltött linkek ikonként jelennek meg a lábléceben.</span>
+              <span class="hint">A kitöltött oldalak „Kövess minket” gombként jelennek meg a kapcsolat résznél, a mobil menüben, a cikkek alján és a láblécben, és a Google is ebből tudja, melyek a bolt hivatalos oldalai. A termékoldalakon és cikkeken a megosztás gombok (Facebook, Messenger, WhatsApp, Viber, X, e-mail, link) linkek nélkül is működnek.</span>
             </div>
             <div class="card">
               <div class="card-head"><h2>Értesítő sáv</h2></div>
@@ -283,7 +289,8 @@
             <div class="card" id="s-mentes">
               <div class="card-head"><h2>Biztonsági mentés</h2></div>
               <label class="toggle"><input type="checkbox" name="backupDaily"><span class="switch"></span><span><strong>Napi mentés e-mailben</strong><small>Minden nap egyszer (hajnali 2 után) a rendelések, üzenetek, vélemények, feliratkozók és hűségkuponok mentése JSON mellékletként a bolt e-mail címére. Ha aznap nem változott semmi, nem jön levél.</small></span></label>
-              <div class="backup-tools"><span class="muted" data-backup-state>Állapot betöltése…</span><span><button class="btn btn-ghost btn-sm" type="button" data-backup-download>Mentés letöltése most</button> <button class="btn btn-ghost btn-sm" type="button" data-backup-send>Küldés e-mailben most</button></span></div>
+              <div class="backup-tools"><span class="muted" data-backup-state>Állapot betöltése…</span><span><button class="btn btn-primary btn-sm" type="button" data-full-export><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Teljes export (JSON)</button> <button class="btn btn-ghost btn-sm" type="button" data-backup-download>Csak az adatbázis</button> <button class="btn btn-ghost btn-sm" type="button" data-backup-send>Küldés e-mailben most</button></span></div>
+              <p class="hint">A <strong>Teljes export</strong> egyetlen JSON fájlban letölt mindent: termékek, árak, készlet, kategóriák, beállítások, oldalak (ÁSZF stb.), cikkek, rendelések, vásárlói üzenetek, vélemények, feliratkozók, hűségkuponok, levélsablonok és aláírás.</p>
               <p class="hint">Plusz védelem: a Cloudflare D1 „Time Travel” funkciója az adatbázist az elmúlt 30 nap bármely percére vissza tudja állítani (Storage &amp; Databases → D1 → nscard → Time Travel).</p>
             </div>
             <div class="card">
@@ -401,6 +408,16 @@
           <div data-orders></div>
         </section>
 
+        <!-- SEO és Google -->
+        <section data-view="seo" aria-label="SEO és Google" hidden>
+          <div data-seo></div>
+        </section>
+
+        <!-- Levelek -->
+        <section data-view="levelek" aria-label="Levelezés" hidden>
+          <div data-mail></div>
+        </section>
+
         <!-- Közösség -->
         <section data-view="kozosseg" aria-label="Közösség" hidden>
           <div data-community></div>
@@ -466,7 +483,8 @@
               <p class="hint" data-token-hint>A token csak ebben a böngészőben tárolódik. Ha telefonról és gépről is szerkesztesz, mindkettőn egyszer be kell illeszteni – ugyanaz a token jó mindkettőre. Kényelmesebb, ha a Cloudflare-ben tárolod (lásd fent).</p>
               <div class="card-head" style="margin-top:20px"><h2>Biztonsági mentés</h2></div>
               <div class="row-actions">
-                <button class="btn btn-ghost" type="button" data-export>Katalógus letöltése (JSON)</button>
+                <button class="btn btn-primary" type="button" data-full-export><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Teljes export (JSON)</button>
+                <button class="btn btn-ghost" type="button" data-export>Csak a katalógus (JSON)</button>
                 <button class="btn btn-ghost" type="button" data-import>JSON betöltése</button>
                 <input type="file" accept="application/json,.json" data-import-file hidden>
               </div>
@@ -496,8 +514,8 @@
       <a href="#attekintes" data-view-link="attekintes"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-16v4h6V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span>Áttekintés</span></a>
       <a href="#rendelesek" data-view-link="rendelesek"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7l2-4Zm-2 4h16M9 11a3 3 0 0 0 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span>Rendelések</span><b class="nav-dot hot" data-nav-orders-dot hidden></b></a>
       <a href="#termekek" data-view-link="termekek"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span>Termékek</span></a>
-      <a href="#kategoriak" data-view-link="kategoriak" data-basic-only><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span>Kategóriák</span></a>
-      <a href="#megjelenes" data-view-link="megjelenes" data-pro><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></span><span>Megjelenés</span></a>
+      <a href="#levelek" data-view-link="levelek"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Levelek</span><b class="nav-dot hot" data-nav-mail-dot hidden></b></a>
+      
       <a href="#beallitasok" data-view-link="beallitasok"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>Beállítások</span></a>
     </nav>
 
@@ -515,11 +533,13 @@
       <nav class="more-links">
         <a href="#publikalas"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Publikálás<b class="nav-dot" data-nav-dirty hidden></b></a>
         <a href="#kozosseg"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9.5 9.2 1.3 1.3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Közösség (vélemények, hírlevél)</a>
+        <a href="#seo"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5M8 11.5l2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>SEO és Google</a>
         <a href="#tartalom"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Cikkek és megjelenési naptár</a>
         <a href="#kategoriak"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Kategóriák</a>
         <a href="#oldalak"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M9 13h7M9 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>Oldalak (ÁSZF, impresszum)</a>
         <a href="#megjelenes" data-pro><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></span>Megjelenés</a>
         <a href="/" target="_blank" rel="noopener"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-4H5L4 9Zm0 0v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Bolt megnyitása</a>
+        <button type="button" data-full-export><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Teljes export (JSON)</span></button>
         <button type="button" data-logout><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Kijelentkezés</button>
       </nav>
     </div>
@@ -580,6 +600,13 @@
           <summary>Azonosítók <small>EAN – az ár-összehasonlítókhoz</small></summary>
           <div class="field"><label for="e-ean">EAN / vonalkód</label><input class="input" id="e-ean" name="ean" inputmode="numeric" maxlength="14" placeholder="pl. 0820650857383"><span class="hint">A doboz hátulján lévő vonalkód száma. Az Árukereső Shopping és a Google ezzel párosítja a terméket.</span></div>
         </details>
+        <details class="ed-more" data-e-seo>
+          <summary>Google megjelenés (SEO) <small>cím, leírás, webcím – nem kötelező</small></summary>
+          <div data-e-serp></div>
+          <div class="field"><label for="e-seoTitle">Keresőben megjelenő cím</label><input class="input" id="e-seoTitle" name="seoTitle" maxlength="90" placeholder="Üresen: „Termék neve – Pokémon TCG – NS Card”"><span data-e-seo-count="title"></span></div>
+          <div class="field"><label for="e-seoDesc">Keresőben megjelenő leírás</label><textarea class="textarea" id="e-seoDesc" name="seoDesc" rows="3" maxlength="320" placeholder="Üresen: a termékleírás első mondatai"></textarea><span data-e-seo-count="desc"></span></div>
+          <div class="field"><label for="e-slug">Webcím</label><div class="slug-input"><span data-e-slug-pre>/termek/ID-</span><input class="input" id="e-slug" name="slug" maxlength="80" spellcheck="false" autocapitalize="off" placeholder="üresen: a névből készül"></div><span class="hint">Kisbetű, szám, kötőjel. Ha később átírod, a régi cím automatikusan az újra visz (a Google és a megosztott linkek sem vesznek el).</span></div>
+        </details>
 
         <fieldset>
           <legend>Képek</legend>
@@ -626,9 +653,11 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="/assets/js/texts.js?v=5.5.1" defer></script>
-  <script src="/assets/js/store.js?v=5.5.1" defer></script>
-  <script src="/assets/js/admin.js?v=5.5.1" defer></script>
-  <script src="/assets/js/admin-ops.js?v=5.5.1" defer></script>
+  <script src="/assets/js/texts.js?v=5.6.0" defer></script>
+  <script src="/assets/js/store.js?v=5.6.0" defer></script>
+  <script src="/assets/js/admin.js?v=5.6.0" defer></script>
+  <script src="/assets/js/admin-ops.js?v=5.6.0" defer></script>
+  <script src="/assets/js/admin-mail.js?v=5.6.0" defer></script>
+  <script src="/assets/js/admin-seo.js?v=5.6.0" defer></script>
 </body>
 </html>

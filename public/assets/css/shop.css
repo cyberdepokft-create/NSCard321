@@ -1608,3 +1608,43 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .drawer-foot .sum-row { font-size: .92rem; }
   .drawer-foot [data-close].btn-ghost { display: none; }
 }
+/* közösségi: követés és megosztás (5.6) */
+.follow { display: grid; gap: 10px; margin-top: 22px; }
+.follow-title { margin: 0; font-weight: 800; font-size: .95rem; color: var(--paper); }
+.follow-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.follow-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--paper); text-decoration: none; font-weight: 700; font-size: .92rem; transition: transform .2s, background-color .2s, border-color .2s; }
+.follow-btn svg { width: 20px; height: 20px; flex: none; }
+.follow-btn:hover { transform: translateY(-2px); border-color: transparent; color: #fff; }
+.follow-btn.f-instagram:hover { background: linear-gradient(45deg, #f9a825, #e1306c 50%, #833ab4); }
+.follow-btn.f-facebook:hover { background: #1877f2; }
+.follow-btn.f-tiktok:hover { background: #111; box-shadow: -2px -2px 0 #25f4ee, 2px 2px 0 #fe2c55; }
+.follow-btn.f-youtube:hover { background: #ff0000; }
+.follow-btn.f-discord:hover { background: #5865f2; }
+.follow-btn.f-x:hover { background: #000; }
+.follow-menu { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.follow-post { margin-top: 26px; padding: 18px; border-radius: var(--r-l); border: 1px solid var(--line); background: color-mix(in srgb, var(--ink-2) 70%, transparent); }
+.share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.share-label { font-size: .88rem; color: var(--muted); font-weight: 700; margin-right: 2px; }
+.share-btn { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--paper); text-decoration: none; transition: transform .2s, background-color .2s, border-color .2s, color .2s; }
+.share-btn svg { width: 19px; height: 19px; }
+.share-btn::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; }
+.share-btn:hover { transform: translateY(-2px); color: #fff; border-color: transparent; }
+.share-btn.s-facebook:hover { background: #1877f2; }
+.share-btn.s-messenger:hover { background: #0084ff; }
+.share-btn.s-whatsapp:hover { background: #25d366; }
+.share-btn.s-viber:hover { background: #7360f2; }
+.share-btn.s-x:hover { background: #000; }
+.share-btn.s-mail:hover, .share-btn.s-link:hover, .share-btn.s-native:hover { background: var(--ink-3); color: var(--paper); }
+.post-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+@media (max-width: 860px) { .share-bar { gap: 6px; } .share-btn { width: 42px; height: 42px; } }
+
+/* szerveren előre beírt tartalom (amíg a bolt betölt; keresők és JS nélküli böngészők is ezt látják) */
+.pdp-ssr { display: grid; gap: 10px; justify-items: start; padding: 8px 0 24px; }
+.pdp-ssr img { width: min(420px, 100%); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 16px; background: var(--surface, rgba(255,255,255,.04)); }
+.pdp-ssr h1 { margin: 6px 0 0; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.pdp-ssr p { margin: 0; max-width: 70ch; }
+.list-ssr { grid-column: 1 / -1; display: grid; gap: 8px; }
+.list-ssr h2 { margin: 0; font-size: 1.1rem; }
+.list-ssr p { margin: 0; opacity: .8; }
+.list-ssr ul { margin: 0; padding-left: 18px; columns: 2 260px; column-gap: 28px; }
+.list-ssr li { break-inside: avoid; padding: 3px 0; }

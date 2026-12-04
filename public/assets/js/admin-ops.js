@@ -152,6 +152,10 @@
         <div class="card card-flush"><div data-o-list></div></div>`;
     }
     paintTabs();
+    /* a Levelek nézetből a vásárló rendelésére kattintva: rákeresünk */
+    let jump = "";
+    try { jump = sessionStorage.getItem("nsc.admin.orderq") || ""; sessionStorage.removeItem("nsc.admin.orderq"); } catch {}
+    if (jump) { ops.q = jump; ops.filter = "all"; const qi = $("[data-o-q]"); if (qi) qi.value = jump; loadOrders(true); return; }
     if (!ops.ordersAt || Date.now() - ops.ordersAt > 30000) loadOrders(!!ops.ordersAt);
     else paintOrders();
   }

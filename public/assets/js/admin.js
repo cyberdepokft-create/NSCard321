@@ -17,7 +17,9 @@
   const VIEWS = {
     attekintes: "Áttekintés",
     rendelesek: "Rendelések",
+    levelek: "Levelek",
     kozosseg: "Közösség",
+    seo: "SEO és Google",
     tartalom: "Cikkek és naptár",
     termekek: "Termékek",
     kategoriak: "Kategóriák",
@@ -30,6 +32,8 @@
   const VIEW_SUB = {
     attekintes: "A bolt állapota, teendők és alacsony készlet egy helyen.",
     rendelesek: "Beérkezett rendelések, fizetés, csomagolás, feladás és számla.",
+    levelek: "A bolt e-mail fiókja: beérkezett és elküldött levelek, válasz, aláírás és sablonok.",
+    seo: "Hogyan jelenik meg a bolt a Google-ben: címek, leírások, ellenőrzés és teendők az előrébb kerüléshez.",
     kozosseg: "Vásárlói vélemények, hírlevél feliratkozók és „újra kapható” értesítők.",
     tartalom: "Cikkek, útmutatók és a megjelenési naptár.",
     termekek: "Termékek hozzáadása, árak, készlet és képek.",
@@ -591,6 +595,7 @@
       state.lastError = "";
       setProgress("", 100);
       toast("Publikálva. A bolt legfeljebb 1 percen belül frissül.");
+      setTimeout(() => window.NSCAdminSeo?.autoPing(), 90000);
       // „újra kapható” értesítők: ami eddig elfogyott vagy hamarosan volt, most pedig rendelhető
       const was = new Map(before.map(x => [x.id, x]));
       const back = payload.products.filter(x => {
@@ -666,6 +671,8 @@
     else if (state.view === "megjelenes") renderStudio();
     else if (state.view === "oldalak") renderPages();
     else if (state.view === "publikalas") renderPublish();
+    else if (state.view === "levelek") window.NSCAdminMail?.render();
+    else if (state.view === "seo") window.NSCAdminSeo?.render();
     else window.NSCAdminOps?.render(state.view);
   }
 
@@ -1008,6 +1015,8 @@
     e.preventDefault();
     const f = e.currentTarget;
     const raw = readSettingsForm(f);
+    /* ami nem ezen az űrlapon van (pl. a SEO nézet mezői), változatlanul megmarad */
+    for (const k of Object.keys(N.DEFAULT_SETTINGS)) if (!(k in raw) && k in state.draft.settings) raw[k] = state.draft.settings[k];
     /* csak az itt átírt mezők: amit közben máshonnan módosítottak (és itt nem nyúltál hozzá), megmarad */
     const init = state.settingsInit || {};
     for (const k of Object.keys(raw)) if (k in init && String(raw[k]) === String(init[k]) && k in state.draft.settings) raw[k] = state.draft.settings[k];
@@ -1018,7 +1027,7 @@
       return;
     }
     f.elements.email.removeAttribute("aria-invalid");
-    for (const k of ["instagram", "facebook", "tiktok"]) {
+    for (const k of ["instagram", "facebook", "tiktok", "youtube", "discord", "x"]) {
       if (raw[k] && !/^https?:\/\//i.test(raw[k])) raw[k] = `https://${raw[k].replace(/^\/+/, "")}`;
     }
     if (!raw.shipHome && !raw.shipLocker && !raw.shipPickup) {
@@ -1155,6 +1164,26 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  /* Teljes export: a szerverről minden (katalógus + adatbázis + levélsablonok); ha az nem érhető el, a katalógus innen */
+  async function fullExport(btn) {
+    if (btn) btn.disabled = true;
+    try {
+      if (!hasAuth()) throw Object.assign(new Error("offline"), { local: true });
+      const res = await api("export", { raw: true });
+      const blob = await res.blob();
+      const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || `nscard-teljes-export-${new Date().toISOString().slice(0, 10)}.json`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast(`Letöltve: ${name} (${Math.max(1, Math.round(blob.size / 1024))} kB)`);
+    } catch (e) {
+      exportJson();
+      toast(e.local ? "A szerver most nem érhető el, ezért csak a katalógust töltöttük le." : `A teljes export nem sikerült (${e.message}) – a katalógust letöltöttük.`, true);
+    }
+    if (btn) btn.disabled = false;
+  }
+
   async function importJson(file) {
     try {
       const parsed = JSON.parse(await file.text());
@@ -1216,6 +1245,10 @@
     f.elements.grade.value = d.grade || "";
     f.elements.ean.value = d.ean || "";
     f.elements.maxPerOrder.value = d.maxPerOrder || "";
+    f.elements.seoTitle.value = d.seoTitle || "";
+    f.elements.seoDesc.value = d.seoDesc || "";
+    f.elements.slug.value = d.slug || "";
+    $("[data-e-seo]").open = !!(d.seoTitle || d.seoDesc || d.slug);
     $("[data-e-single]").open = d.category === "single" || !!(d.condition || d.lang || d.cardNo || d.grade);
     updateAvHint();
     $$("[data-e-err]").forEach(el => { el.hidden = true; });
@@ -1224,6 +1257,7 @@
     $("[data-ed-delete]").hidden = !p;
     renderImages();
     updateDiscountHint();
+    window.NSCAdminSeo?.editorPreview();
     state.edit.initial = JSON.stringify(readEditor());
     $("[data-editor]").classList.add("open");
     $("[data-scrim]").classList.add("open");
@@ -1268,6 +1302,9 @@
       grade: f.elements.grade.value.trim(),
       ean: f.elements.ean.value.replace(/\D/g, ""),
       maxPerOrder: f.elements.maxPerOrder.value,
+      seoTitle: f.elements.seoTitle.value.trim(),
+      seoDesc: f.elements.seoDesc.value.trim(),
+      slug: N.urlSlug(f.elements.slug.value),
       images: [...(state.edit?.images || [])]
     };
   }
@@ -2150,6 +2187,7 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
       if (t.matches("[data-cat-del]")) return deleteCategory(Number(t.dataset.catDel));
       if (t.matches("[data-cat-filter]")) { state.filters = { q: "", cat: t.dataset.catFilter, status: "all" }; go("termekek"); return; }
       if (t.matches("[data-export]")) return exportJson();
+      if (t.closest("[data-full-export]")) return fullExport(t.closest("[data-full-export]"));
       if (t.matches("[data-import]")) return $("[data-import-file]").click();
       if (t.matches("[data-discard]")) return discardDraft();
       if (t.matches("[data-gh-forget]")) {
@@ -2242,6 +2280,8 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
     renderStatus();
     if (hasAuth()) syncStock();
     window.NSCAdminOps?.start();
+    window.NSCAdminMail?.start();
+    window.NSCAdminSeo?.start();
     if (state.merged && isDirty()) setTimeout(() => toast("A bolt közben frissült – a nem publikált módosításaidat összefésültük a friss változattal."), 600);
     /* élő figyelés: percenként (és amikor visszaváltasz erre a lapra) megnézzük, publikált-e közben más */
     if (!state.remoteTimer) {

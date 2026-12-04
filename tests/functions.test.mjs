@@ -200,7 +200,7 @@ assert.match(r.data, /<g:id>NSC-1<\/g:id>/); assert.match(r.data, /<g:availabili
 r = await call("functions/feeds/arukereso.xml.js", "onRequestGet", req("/feeds/arukereso.xml"));
 assert.match(r.data, /<identifier>NSC-1<\/identifier>/); assert.doesNotMatch(r.data, /Hamarosan D/);
 r = await call("functions/feeds/argep.xml.js", "onRequestGet", req("/feeds/argep.xml"));
-assert.match(r.data, /<termeklink>https:\/\/www.nscard.hu\/product\?id=1<\/termeklink>/);
+assert.match(r.data, /<termeklink>https:\/\/www.nscard.hu\/termek\/1-etb-a<\/termeklink>/);
 
 // 12. adatbázis nélkül: tartalék
 const env2 = { ...env, DB: undefined };
