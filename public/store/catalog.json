@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-06T09:56:14.966Z",
+  "updatedAt": "2026-12-06T10:15:46.999Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -20,7 +20,7 @@
     "seoBlogTitle": "",
     "seoBlogDesc": "",
     "seoImage": "",
-    "seoGoogle": "",
+    "seoGoogle": "google1e03cad2c6f080c3html",
     "seoBing": "",
     "announcement": "",
     "shipHome": true,
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "",
-    "stockSyncedAt": "2026-12-06T09:52:42.274Z",
+    "stockSyncedAt": "2026-12-06T10:15:16.637Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
