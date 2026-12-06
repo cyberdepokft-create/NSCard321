@@ -6,5 +6,6 @@ Disallow: /checkout
 Disallow: /success
 Disallow: /cancel
 Disallow: /rendeles
+Disallow: /fiok
 
 Sitemap: https://www.nscard.hu/sitemap.xml

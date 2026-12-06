@@ -1,7 +1,7 @@
 /* NS Card – service worker: gyorsabb betöltés és telepíthető alkalmazás.
  * Oldalak: hálózat elsőként (mindig a friss verzió), offline esetén a mentett példány.
  * Verziózott fájlok és képek: gyorsítótárból, háttérben frissítve. Az admin, az API és a katalógus kimarad. */
-const VERSION = "nsc-5.6.0";
+const VERSION = "nsc-5.7.0";
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
 
@@ -47,4 +47,34 @@ self.addEventListener("fetch", event => {
       return hit || net;
     })());
   }
+});
+
+/* push értesítések: új szett / beérkezés / akció, az adminnak új rendelés */
+self.addEventListener("push", event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data ? event.data.text() : "" }; }
+  const title = d.title || "NS Card";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "",
+    icon: "/favicon-192.png",
+    badge: "/favicon-192.png",
+    image: d.image || undefined,
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    data: { url: d.url || "/" }
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const w of wins) {
+      if (w.url === target && "focus" in w) return w.focus();
+    }
+    const same = wins.find(w => new URL(w.url).origin === self.location.origin && "navigate" in w);
+    if (same) { await same.focus(); return same.navigate(target); }
+    return self.clients.openWindow(target);
+  })());
 });

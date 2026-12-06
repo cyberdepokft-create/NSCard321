@@ -9,8 +9,11 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/admin.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NS admin">
   <link rel="preload" href="/assets/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/assets/css/admin.css?v=5.6.0">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=5.7.0">
 </head>
 <body>
   <!-- Belépés -->
@@ -50,6 +53,7 @@
       <nav class="side-nav" data-nav>
         <p class="nav-label">Bolt</p>
         <a href="#attekintes" data-view-link="attekintes"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-16v4h6V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nav-txt">Áttekintés</span></a>
+        <a href="#kimutatas" data-view-link="kimutatas"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="nav-txt">Kimutatás</span></a>
         <a href="#rendelesek" data-view-link="rendelesek"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7l2-4Zm-2 4h16M9 11a3 3 0 0 0 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="nav-txt">Rendelések</span><b class="nav-badge hot" data-nav-orders hidden></b></a>
         <a href="#levelek" data-view-link="levelek"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-txt">Levelek</span><b class="nav-badge hot" data-nav-mail hidden></b></a>
         <a href="#termekek" data-view-link="termekek"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="nav-txt">Termékek</span><b class="nav-badge" data-nav-count></b></a>
@@ -57,6 +61,7 @@
         <a href="#oldalak" data-view-link="oldalak"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M9 13h7M9 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span class="nav-txt">Oldalak</span></a>
         <a href="#tartalom" data-view-link="tartalom"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="nav-txt">Cikkek és naptár</span></a>
         <a href="#kozosseg" data-view-link="kozosseg"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9.5 9.2 1.3 1.3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-txt">Közösség</span><b class="nav-badge" data-nav-community hidden></b></a>
+        <a href="#vasarlok" data-view-link="vasarlok"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="nav-txt">Vásárlók és értesítések</span></a>
         <a href="#seo" data-view-link="seo"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5M8 11.5l2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-txt">SEO és Google</span></a>
         <p class="nav-label" data-pro>Testreszabás</p>
         <a href="#megjelenes" data-view-link="megjelenes" data-pro><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></span><span class="nav-txt">Megjelenés</span><b class="pro-tag">Haladó</b></a>
@@ -135,6 +140,9 @@
               <option value="soon">Hamarosan</option>
               <option value="hidden">Rejtett</option>
             </select>
+            <button class="btn btn-ghost" type="button" data-open-singles title="Single kártya felvétele az adatbázisból (kép, szett, ritkaság, Cardmarket ár)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Single kártya
+            </button>
             <button class="btn btn-primary" type="button" data-new-product>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Új termék
             </button>
@@ -408,6 +416,16 @@
           <div data-orders></div>
         </section>
 
+        <!-- Kimutatás -->
+        <section data-view="kimutatas" aria-label="Kimutatás" hidden>
+          <div data-report></div>
+        </section>
+
+        <!-- Vásárlók és értesítések -->
+        <section data-view="vasarlok" aria-label="Vásárlók és értesítések" hidden>
+          <div data-growth></div>
+        </section>
+
         <!-- SEO és Google -->
         <section data-view="seo" aria-label="SEO és Google" hidden>
           <div data-seo></div>
@@ -533,6 +551,8 @@
       <nav class="more-links">
         <a href="#publikalas"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Publikálás<b class="nav-dot" data-nav-dirty hidden></b></a>
         <a href="#kozosseg"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9.5 9.2 1.3 1.3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Közösség (vélemények, hírlevél)</a>
+        <a href="#vasarlok"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.9-3.6 3.4-5.5 6.5-5.5s5.6 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Vásárlók és értesítések</a>
+        <a href="#kimutatas"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Kimutatás</a>
         <a href="#seo"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5 5M8 11.5l2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>SEO és Google</a>
         <a href="#tartalom"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M7.5 17h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Cikkek és megjelenési naptár</a>
         <a href="#kategoriak"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Kategóriák</a>
@@ -571,6 +591,7 @@
             <div class="field"><label for="e-price">Ár</label><div class="unit-input"><input class="input" id="e-price" name="price" type="number" min="0" step="10" inputmode="numeric" required><span>Ft</span></div><span class="field-error" data-e-err="price" hidden></span></div>
             <div class="field"><label for="e-oldPrice">Eredeti ár (akcióhoz)</label><div class="unit-input"><input class="input" id="e-oldPrice" name="oldPrice" type="number" min="0" step="10" inputmode="numeric"><span>Ft</span></div><span class="hint" data-e-discount></span></div>
             <div class="field"><label for="e-stock">Készlet</label><div class="unit-input"><input class="input" id="e-stock" name="stock" type="number" min="0" step="1" inputmode="numeric"><span>db</span></div></div>
+            <div class="field"><label for="e-cost">Beszerzési ár</label><div class="unit-input"><input class="input" id="e-cost" type="number" min="0" step="1" inputmode="numeric" data-e-cost autocomplete="off"><span>Ft</span></div><span class="hint" data-e-margin>Csak te látod – a haszon kimutatáshoz.</span></div>
             <div class="field"><label for="e-maxPerOrder">Max. db / rendelés</label><div class="unit-input"><input class="input" id="e-maxPerOrder" name="maxPerOrder" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="0"><span>db</span></div><span class="hint">0 = nincs korlát. Keresett termékeknél a felvásárlás ellen.</span></div>
           </div>
           <div class="field">
@@ -653,11 +674,14 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="/assets/js/texts.js?v=5.6.0" defer></script>
-  <script src="/assets/js/store.js?v=5.6.0" defer></script>
-  <script src="/assets/js/admin.js?v=5.6.0" defer></script>
-  <script src="/assets/js/admin-ops.js?v=5.6.0" defer></script>
-  <script src="/assets/js/admin-mail.js?v=5.6.0" defer></script>
-  <script src="/assets/js/admin-seo.js?v=5.6.0" defer></script>
+  <script src="/assets/js/texts.js?v=5.7.0" defer></script>
+  <script src="/assets/js/store.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin-ops.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin-mail.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin-seo.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin-report.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin-growth.js?v=5.7.0" defer></script>
+  <script src="/assets/js/admin-singles.js?v=5.7.0" defer></script>
 </body>
 </html>

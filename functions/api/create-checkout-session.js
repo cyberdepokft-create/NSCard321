@@ -6,6 +6,8 @@ import { getDb, rateLimit } from "../../lib/db.js";
 import { priceOrder, sanitizeCustomer, validateCustomer, insertOrder, availableMap, saveOrder, setStatus } from "../../lib/orders.js";
 import { stripe } from "../../lib/stripe.js";
 import { prepareExtras, claimExtras, finalizeExtras, releaseTag } from "../../lib/extras.js";
+import { pointsForCheckout, claimPoints, finalizePoints, refundClaim } from "../../lib/account.js";
+import { afterOrder } from "./orders.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.STRIPE_SECRET_KEY) return json({ error: "A kártyás fizetés nincs beállítva (hiányzó STRIPE_SECRET_KEY)." }, 503);
@@ -20,6 +22,9 @@ export async function onRequestPost({ request, env }) {
   const sold = DB ? await availableMap(DB, catalog) : {};
   const extra = await prepareExtras(DB, body);
   if (extra.error) return json({ error: extra.error, coupon: true }, 409);
+  const pts = DB ? await pointsForCheckout(DB, request, body, settings) : null;
+  if (pts?.error) return json({ error: pts.error, points: true }, 409);
+  if (pts) extra.points = pts;
   const priced = priceOrder(catalog, { ...body, pay: "card" }, sold, extra);
   if (!priced.ok) return json({ error: priced.error, productId: priced.productId, left: priced.left }, priced.status);
   const customer = sanitizeCustomer(body.customer, priced.method);
@@ -50,9 +55,9 @@ export async function onRequestPost({ request, env }) {
     params.append(`line_items[${n}][quantity]`, "1");
     n++;
   }
-  const off = priced.discount + (priced.packDiscount || 0) + (priced.bulkDiscount || 0);
+  const off = priced.discount + (priced.packDiscount || 0) + (priced.bulkDiscount || 0) + (priced.pointsDiscount || 0);
   if (off > 0) {
-    const label = [priced.discount > 0 ? `Kupon ${priced.coupon}` : "", priced.packDiscount ? "Csomag -5%" : "", priced.bulkDiscount ? "Mennyiségi" : ""].filter(Boolean).join(" + ");
+    const label = [priced.discount > 0 ? `Kupon ${priced.coupon}` : "", priced.packDiscount ? "Csomag -5%" : "", priced.bulkDiscount ? "Mennyiségi" : "", priced.pointsDiscount ? "Pontok" : ""].filter(Boolean).join(" + ");
     const cp = new URLSearchParams({ amount_off: String(off * 100), currency: "huf", duration: "once", max_redemptions: "1", name: label.slice(0, 40) });
     const cr = await stripe(env, "/coupons", { method: "POST", params: cp });
     if (!cr.ok || !cr.data.id) return json({ error: cr.data?.error?.message || "A kupon nem alkalmazható a kártyás fizetésnél." }, 502);
@@ -63,9 +68,14 @@ export async function onRequestPost({ request, env }) {
   if (DB) {
     const claim = await claimExtras(DB, priced, body);
     if (claim.error) return json({ error: claim.error, packGone: !!claim.packGone, coupon: !claim.packGone }, 409);
+    const pclaim = await claimPoints(DB, priced);
+    if (!pclaim.ok) { await releaseTag(DB, claim.tag); return json({ error: pclaim.error, points: true }, 409); }
     try { order = await insertOrder(DB, priced, customer, { status: "pending_payment" }); }
-    catch (e) { await releaseTag(DB, claim.tag); throw e; }
+    catch (e) { await releaseTag(DB, claim.tag); await refundClaim(DB, priced); throw e; }
     await finalizeExtras(DB, claim, order.id);
+    await finalizePoints(DB, priced, order.id);
+    /* a kártyás rendelés csak a sikeres fizetéskor számít leadottnak (az elhagyott kosár és az admin értesítés akkor) */
+    await afterOrder(DB, request, env, settings, order, customer, priced, { paid: false });
   }
 
   params.append("mode", "payment");
@@ -82,7 +92,8 @@ export async function onRequestPost({ request, env }) {
     order_id: order?.id || "", name: customer.name, phone: customer.phone, shipping: priced.methodLabel,
     address: priced.method === "locker" ? customer.locker : priced.method === "pickup" ? "" : `${customer.zip} ${customer.city}, ${customer.address}`,
     note: customer.note, coupon: priced.coupon, pack: priced.pack?.length ? `${priced.pack.join(",")} (-${priced.packDiscount} Ft)` : "",
-    bulk: priced.bulkDiscount ? `-${priced.bulkDiscount} Ft` : ""
+    bulk: priced.bulkDiscount ? `-${priced.bulkDiscount} Ft` : "",
+    points: priced.pointsDiscount ? `-${priced.pointsDiscount} Ft (${priced.pointsUsed} pont)` : ""
   };
   for (const [k, v] of Object.entries(meta)) if (v) params.append(`metadata[${k}]`, String(v).slice(0, 480));
 

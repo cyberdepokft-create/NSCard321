@@ -244,6 +244,8 @@
             ${d.discount ? `<div><span>Kupon (${esc(d.coupon)})</span><span>−${fmtFt(d.discount)}</span></div>` : d.coupon ? `<div><span>Kupon (${esc(d.coupon)})</span><span>ingyenes szállítás</span></div>` : ""}
             ${d.packDiscount ? `<div><span>Csomagbontás kedvezmény (5%)</span><span>−${fmtFt(d.packDiscount)}</span></div>` : ""}
             ${(d.bulkDeals || []).map(b => `<div><span>Mennyiségi kedvezmény – ${esc(b.label)} (${Number(b.percent)}%)</span><span>−${fmtFt(b.amount)}</span></div>`).join("")}
+            ${d.pointsDiscount ? `<div><span>Beváltott hűségpont (${Number(d.pointsUsed || d.pointsDiscount).toLocaleString("hu-HU")} pont)</span><span>−${fmtFt(d.pointsDiscount)}</span></div>` : ""}
+            ${d.points?.earned ? `<div class="muted"><span>Jóváírt hűségpont</span><span>+${Number(d.points.earned).toLocaleString("hu-HU")} pont</span></div>` : ""}
             ${d.loyalty?.code ? `<div class="muted"><span>Hűségkupon kiküldve${d.loyalty.mailed ? "" : " (még nem ment ki levélben)"}</span><span>${esc(d.loyalty.code)}</span></div>` : ""}
             <div><span>${esc(d.methodLabel || "Szállítás")}</span><span>${d.shipping ? fmtFt(d.shipping) : "ingyenes"}</span></div>
             ${d.cod ? `<div><span>Utánvételi díj</span><span>${fmtFt(d.cod)}</span></div>` : ""}

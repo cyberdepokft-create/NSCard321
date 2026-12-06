@@ -92,7 +92,18 @@
     backupDaily: true,
     loyaltyPercent: 5,
     loyaltyDays: 60,
-    loyaltyMinOrder: 0
+    loyaltyMinOrder: 0,
+    /* 5.7: hűségpontok (a „points” mód a kupon helyett), elhagyott kosár emlékeztető */
+    loyaltyMode: "points",
+    pointsRate: 1,
+    pointsMinRedeem: 500,
+    pointsMaxPercent: 50,
+    pointsWelcome: 0,
+    cartReminder: true,
+    cartReminderHours: 3,
+    cartCouponPercent: 0,
+    cartCouponDays: 3,
+    eurHuf: 0
   });
 
   /* Single kártyák állapota és nyelve */
@@ -241,6 +252,14 @@
     s.bulkDeals = sanitizeBulkDeals(r.bulkDeals);
     s.loyaltyPercent = Math.min(50, s.loyaltyPercent);
     s.loyaltyDays = Math.min(730, Math.max(7, s.loyaltyDays || 60));
+    s.loyaltyMode = ["points", "coupon", "off"].includes(s.loyaltyMode) ? s.loyaltyMode : "points";
+    s.pointsRate = Math.min(20, s.pointsRate);
+    s.pointsMaxPercent = Math.min(100, Math.max(1, s.pointsMaxPercent || 50));
+    s.pointsWelcome = Math.min(100000, s.pointsWelcome);
+    s.cartReminderHours = Math.min(72, Math.max(1, s.cartReminderHours || 3));
+    s.cartCouponPercent = Math.min(30, s.cartCouponPercent);
+    s.cartCouponDays = Math.min(14, Math.max(1, s.cartCouponDays || 3));
+    s.eurHuf = s.eurHuf > 200 && s.eurHuf < 1000 ? s.eurHuf : 0;
     s.pages = sanitizePages(r.pages);
     s.faq = sanitizeFaq(r.faq);
     s.dispatchCutoff = Math.min(23, Math.max(0, s.dispatchCutoff));

@@ -19,6 +19,8 @@
     rendelesek: "Rendelések",
     levelek: "Levelek",
     kozosseg: "Közösség",
+    vasarlok: "Vásárlók és értesítések",
+    kimutatas: "Kimutatás",
     seo: "SEO és Google",
     tartalom: "Cikkek és naptár",
     termekek: "Termékek",
@@ -34,6 +36,8 @@
     rendelesek: "Beérkezett rendelések, fizetés, csomagolás, feladás és számla.",
     levelek: "A bolt e-mail fiókja: beérkezett és elküldött levelek, válasz, aláírás és sablonok.",
     seo: "Hogyan jelenik meg a bolt a Google-ben: címek, leírások, ellenőrzés és teendők az előrébb kerüléshez.",
+    vasarlok: "Push értesítések, elhagyott kosár emlékeztető, vásárlói fiókok és hűségpontok.",
+    kimutatas: "Forgalom, beszerzési költség, haszon, legjobban fogyó termékek és készlet előrejelzés.",
     kozosseg: "Vásárlói vélemények, hírlevél feliratkozók és „újra kapható” értesítők.",
     tartalom: "Cikkek, útmutatók és a megjelenési naptár.",
     termekek: "Termékek hozzáadása, árak, készlet és képek.",
@@ -603,6 +607,9 @@
         return o && !x.hidden && x.availability !== "coming_soon" && x.stock > 0 && (o.stock <= 0 || o.availability === "coming_soon");
       }).map(x => x.id);
       if (back.length) setTimeout(() => window.NSCAdminOps?.notifyBack(back), 4000);
+      /* új vagy újra kapható termék: felajánljuk a push értesítést (ha van feliratkozó) */
+      const fresh = payload.products.filter(x => !x.hidden && !was.has(x.id) && x.availability !== "coming_soon" && (x.stock > 0 || x.availability === "preorder")).map(x => x.id);
+      if (before.length && (back.length || fresh.length)) setTimeout(() => window.NSCAdminGrowth?.suggestPush({ back, fresh }), 1800);
       return true;
     } catch (e) {
       state.lastError = e.message || "A publikálás nem sikerült.";
@@ -673,6 +680,8 @@
     else if (state.view === "publikalas") renderPublish();
     else if (state.view === "levelek") window.NSCAdminMail?.render();
     else if (state.view === "seo") window.NSCAdminSeo?.render();
+    else if (state.view === "vasarlok") window.NSCAdminGrowth?.render();
+    else if (state.view === "kimutatas") window.NSCAdminReport?.render();
     else window.NSCAdminOps?.render(state.view);
   }
 
@@ -1258,6 +1267,7 @@
     renderImages();
     updateDiscountHint();
     window.NSCAdminSeo?.editorPreview();
+    window.NSCAdminReport?.fillCost(p ? p.id : null);
     state.edit.initial = JSON.stringify(readEditor());
     $("[data-editor]").classList.add("open");
     $("[data-scrim]").classList.add("open");
@@ -1386,6 +1396,7 @@
     if (first) { f.elements[first]?.focus(); return; }
     const isNew = !state.edit.id;
     const id = state.edit.id || nextId();
+    window.NSCAdminReport?.saveCost(id);
     /* meglévő terméknél csak az itt átírt mezők kerülnek a piszkozatba – amit közben más módosított, megmarad */
     const cur = !isNew ? byId(id) : null;
     let product;
@@ -2282,6 +2293,8 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
     window.NSCAdminOps?.start();
     window.NSCAdminMail?.start();
     window.NSCAdminSeo?.start();
+    window.NSCAdminGrowth?.start();
+    window.NSCAdminReport?.start();
     if (state.merged && isDirty()) setTimeout(() => toast("A bolt közben frissült – a nem publikált módosításaidat összefésültük a friss változattal."), 600);
     /* élő figyelés: percenként (és amikor visszaváltasz erre a lapra) megnézzük, publikált-e közben más */
     if (!state.remoteTimer) {
@@ -2333,7 +2346,7 @@ A termék átvételétől számított 14 napon belül indoklás nélkül elállh
       state.stockSynced = true;
     } catch {}
   }
-  window.NSCAdmin = { state, N, $, $$, esc, fmtFt, fmtDate, imageUrl, ICON, go, toast, confirmDialog, saveDraft, renderStatus, renderAll, api, publish, isDirty, byId, catLabel, compressImage, syncStock, hasAuth, serverAuth };
+  window.NSCAdmin = { state, N, $, $$, esc, fmtFt, fmtDate, imageUrl, ICON, go, toast, confirmDialog, saveDraft, renderStatus, renderAll, api, publish, isDirty, byId, catLabel, compressImage, syncStock, hasAuth, serverAuth, nextId, openEditor, products };
 
   /* --- jelszó csere --- */
   function passStrength(p) {

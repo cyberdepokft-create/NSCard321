@@ -1301,7 +1301,7 @@
   }
 
   /* ---------------- terméklista ---------------- */
-  const filters = { cat: "all", q: "", sort: "featured", instock: false, soon: false, sale: false, pre: false, min: "", max: "", fav: false, set: "", cond: "", lang: "" };
+  const filters = { cat: "all", q: "", sort: "featured", instock: false, soon: false, sale: false, pre: false, min: "", max: "", fav: false, set: "", cond: "", lang: "", rar: "" };
 
   function readFilters() {
     const u = new URLSearchParams(location.search);
@@ -1318,6 +1318,7 @@
     filters.pre = u.get("pre") === "1";
     filters.cond = u.get("cond") || "";
     filters.lang = u.get("lang") || "";
+    filters.rar = u.get("rar") || "";
   }
   function writeFilters() {
     if (page !== "products") return;
@@ -1327,6 +1328,7 @@
     ["instock", "soon", "sale", "pre"].forEach(k => filters[k] && u.set(k, "1"));
     if (filters.cond) u.set("cond", filters.cond);
     if (filters.lang) u.set("lang", filters.lang);
+    if (filters.rar) u.set("rar", filters.rar);
     if (filters.min) u.set("min", filters.min);
     if (filters.max) u.set("max", filters.max);
     if (filters.fav) u.set("fav", "1");
@@ -1350,6 +1352,7 @@
     if (filters.pre) list = list.filter(N.isPreorder);
     if (filters.cond) list = list.filter(p => p.condition === filters.cond);
     if (filters.lang) list = list.filter(p => p.lang === filters.lang);
+    if (filters.rar) list = list.filter(p => p.rarity === filters.rar);
     const min = Number(filters.min), max = Number(filters.max);
     if (filters.min !== "" && min > 0) list = list.filter(p => p.price >= min);
     if (filters.max !== "" && max > 0) list = list.filter(p => p.price <= max);
@@ -1364,7 +1367,7 @@
     return list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || by(a.p, b.p) || a.i - b.i).map(x => x.p);
   }
 
-  const activeFilterCount = () => ["instock", "soon", "sale", "pre"].filter(k => filters[k]).length + (filters.min ? 1 : 0) + (filters.max ? 1 : 0) + (filters.cond ? 1 : 0) + (filters.lang ? 1 : 0);
+  const activeFilterCount = () => ["instock", "soon", "sale", "pre"].filter(k => filters[k]).length + (filters.min ? 1 : 0) + (filters.max ? 1 : 0) + (filters.cond ? 1 : 0) + (filters.lang ? 1 : 0) + (filters.rar ? 1 : 0);
 
   /* single kártyák: állapot és nyelv szűrő (csak ha van ilyen adat a listában) */
   function renderSingleFilters() {
@@ -1375,9 +1378,11 @@
     const langs = N.LANGS.filter(l => pool.some(p => p.lang === l.value));
     if (filters.cond && !conds.some(c => c.value === filters.cond)) filters.cond = "";
     if (filters.lang && !langs.some(l => l.value === filters.lang)) filters.lang = "";
-    box.hidden = !conds.length && !langs.length;
+    const rars = [...new Set(pool.map(p => p.rarity).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hu")).map(r => ({ value: r, label: r }));
+    if (filters.rar && !rars.some(r => r.value === filters.rar)) filters.rar = "";
+    box.hidden = !conds.length && !langs.length && rars.length < 2;
     const row = (key, label, items) => items.length ? `<div><h2>${label}</h2><div class="mini-chips">${[{ value: "", label: "Mind" }, ...items].map(x => `<button type="button" data-sf="${key}" data-v="${esc(x.value)}" aria-pressed="${filters[key] === x.value}">${esc(x.short || x.label)}</button>`).join("")}</div></div>` : "";
-    box.innerHTML = row("cond", "Kártya állapota", conds) + row("lang", "Nyelv", langs);
+    box.innerHTML = row("cond", "Kártya állapota", conds) + row("lang", "Nyelv", langs) + (rars.length >= 2 ? row("rar", "Ritkaság", rars) : "");
   }
 
   function renderChips() {
@@ -1468,7 +1473,7 @@
         filters.cat = b.dataset.cat; filters.fav = false; filters.set = ""; writeFilters(); renderList(); revealScan();
         if (b.classList.contains("chip")) b.scrollIntoView({ inline: "center", block: "nearest", behavior: motionOK() ? "smooth" : "auto" });
       } else if (b.matches("[data-reset-filters]")) {
-        Object.assign(filters, { q: "", instock: false, soon: false, sale: false, pre: false, min: "", max: "", cond: "", lang: "" });
+        Object.assign(filters, { q: "", instock: false, soon: false, sale: false, pre: false, min: "", max: "", cond: "", lang: "", rar: "" });
         $$("[data-q]").forEach(i => { i.value = ""; });
         writeFilters(); renderList(); revealScan();
       } else if (b.matches("[data-clear-q]")) { filters.q = ""; $$("[data-q]").forEach(i => { i.value = ""; }); writeFilters(); renderList(); revealScan(); }
@@ -1622,7 +1627,7 @@
           ${N.rating(p.id) ? `<a class="pdp-rating" href="#velemenyek">${starsHTML(N.rating(p.id).avg)}<span>${N.rating(p.id).avg.toLocaleString("hu-HU")} · ${N.rating(p.id).count} vélemény</span></a>` : ""}
           ${p.line ? `<p class="muted" style="font-size:1.1rem">${esc(p.line)}</p>` : ""}
           ${specsHTML(p)}
-          <div class="pdp-price">${p.oldPrice ? `<s>${fmtFt(p.oldPrice)}</s>` : ""}<strong>${fmtFt(p.price)}</strong>${p.oldPrice ? `<span class="save">−${N.discount(p)}%</span>` : ""}</div>
+          <div class="pdp-price">${p.oldPrice ? `<s>${fmtFt(p.oldPrice)}</s>` : ""}<strong>${fmtFt(p.price)}</strong>${p.oldPrice ? `<span class="save">−${N.discount(p)}%</span>` : ""}${window.NSCAccount?.earnFor(p.price) > 0 && N.live.features?.db !== false ? `<a class="pdp-pts" href="/fiok" title="Hűségpontok: 1 pont = 1 Ft a következő vásárlásnál">+${window.NSCAccount.earnFor(p.price).toLocaleString("hu-HU")} pont</a>` : ""}</div>
           ${buyable ? bulkHintHTML(p) : ""}
           ${st.key === "low" ? `<div class="urgency"><span>${esc(st.label)} – siess, ha szeretnéd!</span><div class="bar"><i style="width:${Math.max(8, Math.min(100, p.stock / Math.max(1, s.lowStock + 1) * 100))}%"></i></div></div>` : `<span class="stock stock-${st.key}" style="font-size:1rem">${esc(st.label)}${inCart ? ` · ebből ${inCart} db már a kosaradban` : ""}</span>`}
           ${st.key === "low" && inCart ? `<span class="muted" style="font-size:.9rem">Ebből ${inCart} db már a kosaradban.</span>` : ""}
@@ -1761,7 +1766,7 @@
 
   /* ---------------- pénztár ---------------- */
   const CO_FIELDS = ["name", "email", "phone", "zip", "city", "address", "locker", "lockerId", "lockerProvider", "note", "ship", "pay", "coupon", "gift", "giftMessage",
-    "billSame", "billName", "billZip", "billCity", "billAddress", "billCompany", "billTax", "wantCompany"];
+    "billSame", "billName", "billZip", "billCity", "billAddress", "billCompany", "billTax", "wantCompany", "usePoints", "cartOptout"];
   let coState = Object.assign({ ship: "home", pay: "", billSame: "1" }, N.store.get(N.KEYS.checkout) || {});
   let coDone = null;
   let coError = "";
@@ -1796,10 +1801,17 @@
     const packDiscount = deal ? deal.discount : 0;
     const bulk = bulkOf(cart.lines(), deal);
     const bulkDiscount = bulk.discount;
-    return { subtotal, shipping, cod, gift, giftFee, discount, coupon, couponState: cp, freeShip, deal, packDiscount, bulk, bulkDiscount, total: Math.max(0, subtotal - discount - packDiscount - bulkDiscount) + shipping + cod + giftFee };
+    const afterDisc = Math.max(0, subtotal - discount - packDiscount - bulkDiscount);
+    /* hűségpont: csak belépve, a fiók e-mail címével; 1 pont = 1 Ft, a termékek árának legfeljebb a beállított %-áig */
+    const A = window.NSCAccount, acc = A?.get(), P = A?.rules();
+    const emailOk = !!acc && String(coState.email || "").trim().toLowerCase() === acc.email;
+    const pointsMax = P?.on && emailOk && acc.points >= Math.max(1, P.minRedeem) ? Math.max(0, Math.min(acc.points, Math.floor(afterDisc * P.maxPercent / 100))) : 0;
+    const pointsDiscount = coState.usePoints === "1" ? pointsMax : 0;
+    const earn = A ? A.earnFor(afterDisc - pointsDiscount) : 0;
+    return { subtotal, shipping, cod, gift, giftFee, discount, coupon, couponState: cp, freeShip, deal, packDiscount, bulk, bulkDiscount, pointsMax, pointsDiscount, earn, acc, emailOk, total: afterDisc - pointsDiscount + shipping + cod + giftFee };
   }
   /* személyes hűségkupon (HUSEG-…): a szerver ellenőrzi, az e-mail címhez kötött */
-  const LOYALTY_RE = /^HUSEG-[A-Z0-9]{6}$/;
+  const LOYALTY_RE = /^(HUSEG|KOSAR)-[A-Z0-9]{6}$/;
   let coPersonal = null, coPersonalBusy = false;
   function personalCoupon(code, subtotal) {
     if (coPersonal?.code !== code) { if (!coPersonalBusy) checkPersonal(code, { quiet: true }); return { ok: false, reason: "pending" }; }
@@ -1859,12 +1871,88 @@
           ${tt.discount ? `<div class="sum-row discount"><span>Kedvezmény (${esc(tt.coupon.code)})</span><strong>−${fmtFt(tt.discount)}</strong></div>` : ""}
           ${tt.packDiscount ? `<div class="sum-row discount"><span>Csomagbontás kedvezmény (−${PACK_RATE}%)</span><strong>−${fmtFt(tt.packDiscount)}</strong></div>` : ""}
           ${bulkRowsHTML(tt.bulk)}
+          ${tt.pointsDiscount ? `<div class="sum-row discount"><span>Beváltott pontok (${tt.pointsDiscount.toLocaleString("hu-HU")})</span><strong>−${fmtFt(tt.pointsDiscount)}</strong></div>` : ""}
           <div class="sum-row"><span>Szállítás</span><strong>${tt.shipping ? fmtFt(tt.shipping) : "Ingyenes"}</strong></div>
           ${tt.cod ? `<div class="sum-row"><span>Utánvételi díj</span><strong>${fmtFt(tt.cod)}</strong></div>` : ""}
           ${tt.gift ? `<div class="sum-row"><span>Ajándékcsomagolás</span><strong>${tt.giftFee ? fmtFt(tt.giftFee) : "Ingyenes"}</strong></div>` : ""}
           <div class="sum-row total"><span>Fizetendő</span><strong>${fmtFt(tt.total)}</strong></div>
+          ${tt.earn > 0 ? `<p class="pts-earn">${ICON.check}<span>Ezzel a rendeléssel <strong>+${tt.earn.toLocaleString("hu-HU")} pontot</strong> gyűjtesz${tt.acc ? "" : ` – <a href="/fiok?vissza=/checkout">lépj be</a>, és a pontjaidat is látod`}.</span></p>` : ""}
         </div>
       </aside>`;
+  }
+
+  /* ---------------- vásárlói fiók a pénztárban ---------------- */
+  function pointsUseHTML(tt) {
+    const P = window.NSCAccount?.rules();
+    const acc = tt.acc;
+    if (!P?.on || !acc) return "";
+    if (!tt.emailOk) return acc.points ? `<p class="pts-note">A pontjaidat (${acc.points.toLocaleString("hu-HU")}) a fiókod e-mail címével (${esc(acc.email)}) leadott rendelésnél válthatod be.</p>` : "";
+    if (tt.pointsMax > 0) return `<label class="check pts-use"><input type="checkbox" name="usePoints" ${coState.usePoints === "1" ? "checked" : ""}> <span><strong>${tt.pointsMax.toLocaleString("hu-HU")} pont beváltása (−${fmtFt(tt.pointsMax)})</strong><small>Egyenleged: ${acc.points.toLocaleString("hu-HU")} pont</small></span></label>`;
+    if (acc.points > 0) return `<p class="pts-note">${acc.points.toLocaleString("hu-HU")} pontod van – ${Number(P.minRedeem).toLocaleString("hu-HU")} ponttól válthatod be.</p>`;
+    return "";
+  }
+  function acctBarHTML() {
+    const A = window.NSCAccount;
+    if (!A || N.live.features?.db === false) return "";
+    const acc = A.get();
+    if (acc) return `<div class="co-acct on"><span>Belépve: <strong>${esc(acc.email)}</strong>${A.rules().on ? ` · ${acc.points.toLocaleString("hu-HU")} pont` : ""}</span><a href="/fiok">Fiókom</a></div>`;
+    return `<div class="co-acct"><span>Van fiókod? Lépj be, és kitöltjük helyetted az adataidat${A.rules().on ? ", a pontjaidat is beválthatod" : ""}.</span><a class="btn btn-ghost btn-sm" href="/fiok?vissza=/checkout">Belépés</a></div>`;
+  }
+  /* belépett vásárló: az üres mezőket a mentett adataiból töltjük ki (egyszer) */
+  let coPrefilled = false;
+  function prefillFromAccount() {
+    const acc = window.NSCAccount?.get();
+    if (!acc || coPrefilled || coDone) return false;
+    coPrefilled = true;
+    const p = acc.profile || {};
+    const set = (k, v) => { if (v && !String(coState[k] || "").trim()) { coState[k] = String(v); return true; } return false; };
+    let changed = false;
+    changed = set("email", acc.email) || changed;
+    changed = set("name", acc.name) || changed;
+    changed = set("phone", acc.phone) || changed;
+    if (p.ship && N.shippingMethods().some(m => m.value === p.ship) && !coState.zip && !coState.locker) { coState.ship = p.ship; changed = true; }
+    for (const k of ["zip", "city", "address", "locker", "lockerId", "lockerProvider", "billName", "billZip", "billCity", "billAddress", "billCompany", "billTax"]) changed = set(k, p[k]) || changed;
+    if (p.billCompany && coState.wantCompany !== "1") { coState.wantCompany = "1"; changed = true; }
+    if (changed) saveCo();
+    return changed;
+  }
+  /* elhagyott kosár: a megadott e-mail címhez elmentjük a kosarat (egy emlékeztető levélhez) */
+  let cartSentSig = "", cartTimer = 0;
+  function saveCartRemote(now = false) {
+    clearTimeout(cartTimer);
+    cartTimer = setTimeout(async () => {
+      const s = N.settings();
+      if (page !== "checkout" || coDone || s.cartReminder === false || N.live.features?.db === false) return;
+      const email = String(coState.email || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+      const items = cart.lines().map(l => ({ id: l.product.id, qty: l.qty }));
+      const optout = coState.cartOptout === "1";
+      const sig = JSON.stringify([email.toLowerCase(), items, optout]);
+      if (sig === cartSentSig || (!items.length && !optout)) return;
+      cartSentSig = sig;
+      try { await fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name: coState.name || "", items, optout }), keepalive: true }); } catch {}
+    }, now ? 0 : 1500);
+  }
+  function cartNoteHTML(s) {
+    if (s.cartReminder === false || N.live.features?.db === false) return "";
+    return `<p class="co-note">Ha nem fejezed be a rendelést, egyszer küldhetünk egy emlékeztetőt a kosaradról. <label class="inline-check"><input type="checkbox" name="cartOptout" ${coState.cartOptout === "1" ? "checked" : ""}> Ne küldjetek</label></p>`;
+  }
+  /* a levélben kapott „Vissza a kosaramhoz” link */
+  async function restoreCartLink(token) {
+    history.replaceState(null, "", "/checkout");
+    try {
+      const res = await fetch(`/api/cart?kosar=${encodeURIComponent(token)}`, { headers: { Accept: "application/json" } });
+      const d = await res.json();
+      if (!res.ok || !d.ok) throw new Error(d.error || "");
+      let n = 0;
+      for (const it of d.items || []) { if (!cart.qtyOf(it.id) && N.byId(it.id) && N.isBuyable(N.byId(it.id))) { cart.set(it.id, it.qty); n++; } }
+      if (!coState.email && d.email) coState.email = d.email;
+      if (!coState.name && d.name) coState.name = d.name;
+      saveCo();
+      if (d.coupon && !coState.coupon) { coCouponInput = d.coupon; checkPersonal(d.coupon); }
+      renderCheckout();
+      toast(n ? "Visszatöltöttük a kosaradat." : cart.count() ? "A kosarad már itt van." : "A kosarad termékei közben elfogytak.");
+    } catch (e) { toast(e.message || "Ez a kosár link már nem érvényes."); }
   }
 
   function fieldHTML(id, label, attrs = "", cls = "") {
@@ -1880,6 +1968,7 @@
     if (!box) return;
     const s = N.settings();
     if (coDone) { box.innerHTML = doneHTML(coDone, s); return; }
+    prefillFromAccount();
     const lines = cart.lines();
     if (!lines.length) {
       box.innerHTML = emptyHTML(t("cart.empty"), "Tegyél kosárba legalább egy terméket a rendeléshez.", `<a class="btn btn-primary" href="/products">${esc(t("hero.cta"))}</a>`);
@@ -1898,6 +1987,7 @@
     box.innerHTML = `
       <div class="checkout">
         <form class="panel" data-co-form novalidate>
+          ${acctBarHTML()}
           <section class="co-section" aria-labelledby="co-h1">
             <h2 id="co-h1"><b>1</b>Elérhetőség</h2>
             <div class="form-grid">
@@ -1905,6 +1995,7 @@
               ${fieldHTML("email", "E-mail cím", 'type="email" autocomplete="email" inputmode="email" autocapitalize="off" required')}
               ${fieldHTML("phone", "Telefonszám", 'type="tel" autocomplete="tel" inputmode="tel" placeholder="+36 30 123 4567" required')}
             </div>
+            ${cartNoteHTML(s)}
           </section>
           <section class="co-section" aria-labelledby="co-h2">
             <h2 id="co-h2"><b>2</b>Szállítás</h2>
@@ -1927,6 +2018,7 @@
               <label class="option"><input type="radio" name="pay" value="${p.v}" ${coState.pay === p.v ? "checked" : ""}>
                 <span><strong>${p.t}</strong><small>${p.d}</small></span><span></span></label>`).join("")}</div>`
               : `<div class="notice error">Az online rendelés még nincs beállítva. Kérjük, vedd fel velünk a kapcsolatot.</div>`}
+            ${pointsUseHTML(tt)}
             ${s.giftWrap ? `<div class="gift-box${coState.gift === "1" ? " on" : ""}">
               <label class="check"><input type="checkbox" name="gift" ${coState.gift === "1" ? "checked" : ""}> <span><strong>${ICON.gift}Ajándékba lesz</strong><small>Ajándékcsomagolás${s.giftWrapPrice ? ` (+${fmtFt(s.giftWrapPrice)})` : " (ingyenes)"}, árcédula nélkül.</small></span></label>
               ${coState.gift === "1" ? `<div class="form-grid">${fieldHTML("giftMessage", "Üzenet az ajándékkártyára (nem kötelező)", 'maxlength="300" placeholder="pl. Boldog karácsonyt! Jó bontást!"', "full")}</div>` : ""}
@@ -2078,7 +2170,7 @@
         const res = await fetch("/api/create-checkout-session", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], packToken: tt.deal?.token || "", gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", website: honey })
+          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], packToken: tt.deal?.token || "", gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", points: tt.pointsDiscount || 0, website: honey }), credentials: "same-origin"
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.url) { stockConflict(data); throw new Error(data.error || ""); }
@@ -2100,7 +2192,7 @@
         res = await fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, pay: coState.pay, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], packToken: tt.deal?.token || "", gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", website: honey })
+          body: JSON.stringify({ items: lines.map(l => ({ id: l.product.id, qty: l.qty })), customer: c, shipping: coState.ship, pay: coState.pay, coupon: tt.coupon?.code || "", pack: tt.deal ? tt.deal.ids : [], packToken: tt.deal?.token || "", gift: tt.gift, giftMessage: tt.gift ? c.giftMessage : "", points: tt.pointsDiscount || 0, website: honey }), credentials: "same-origin"
         });
         data = /json/.test(res.headers.get("content-type") || "") ? await res.json().catch(() => null) : null;
       } catch {}
@@ -2110,11 +2202,14 @@
           lines: lines.map(l => ({ id: l.product.id, name: l.product.name, qty: l.qty, price: l.product.price })) };
         N.store.set(N.KEYS.lastOrder, { id: data.id, pay: data.pay, token: data.token || "", at: Date.now() });
         cart.clear(); clearPackDeal();
+        coState.usePoints = "0"; saveCo();
+        window.NSCAccount?.refresh();
         renderCheckout();
         window.scrollTo({ top: 0, behavior: motionOK() ? "smooth" : "auto" });
         return;
       }
       if (res && data && !data.fallback) {
+        if (data.points) { coState.usePoints = "0"; saveCo(); window.NSCAccount?.refresh(); }
         stockConflict(data);
         coError = esc(data.error || "A rendelés most nem sikerült. Próbáld újra.");
         renderCheckout();
@@ -2149,6 +2244,8 @@
       coState[el.name] = el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
       if (el.name === "locker") { coState.lockerId = ""; coState.lockerProvider = ""; }
       saveCo();
+      if (el.name === "email" || el.name === "name") saveCartRemote();
+      if (el.name === "cartOptout") saveCartRemote(true);
       if (el.dataset.zipFor) zipFill(el);
       if (el.type === "radio" || el.type === "checkbox") { coError = ""; renderCheckout(); }
       else if (el.getAttribute("aria-invalid") === "true") { el.setAttribute("aria-invalid", "false"); const er = $(`[data-err="${el.name}"]`); if (er) er.hidden = true; }
@@ -2159,7 +2256,14 @@
     });
     box.addEventListener("change", e => {
       if (e.target.id === "co-terms") { coTerms = e.target.checked; $("[data-terms]")?.removeAttribute("aria-invalid"); }
+      /* más e-mail cím: a pontok beváltása ehhez a címhez kötött */
+      if (e.target.name === "email" && window.NSCAccount?.get()) renderCheckout();
     });
+    window.addEventListener("nsc:account", () => { if (!coDone) { prefillFromAccount(); renderCheckout(); } });
+    window.addEventListener("nsc:cart", () => saveCartRemote());
+    saveCartRemote();
+    const kosar = new URLSearchParams(location.search).get("kosar");
+    if (kosar) (N.data ? Promise.resolve() : N.ready).then(() => restoreCartLink(kosar));
     box.addEventListener("keydown", e => { if (e.target.id === "co-coupon" && e.key === "Enter") { e.preventDefault(); applyCoupon(); } });
     box.addEventListener("click", async e => {
       if (e.target.closest("[data-coupon-apply]")) { applyCoupon(); return; }
@@ -2815,6 +2919,10 @@
     const hl = new URLSearchParams(location.search).get("hirlevel");
     if (hl) {
       setTimeout(() => toast(hl === "ok" ? "Feliratkozás megerősítve! Küldtünk egy üdvözlő levelet." : hl === "leiratkozva" ? "Leiratkoztál a hírlevélről." : "Ez a link már nem érvényes."), 400);
+      history.replaceState(null, "", location.pathname);
+    }
+    if (page !== "checkout" && new URLSearchParams(location.search).get("kosar") === "leiratkozva") {
+      setTimeout(() => toast("Rendben, nem küldünk több kosár emlékeztetőt."), 400);
       history.replaceState(null, "", location.pathname);
     }
   }

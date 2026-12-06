@@ -12,7 +12,7 @@ catalog.products = [
   { id: 40, category: "booster", name: "Rejtett termék", price: 100, stock: 1, images: [], hidden: true },
   { id: 41, category: "etb", name: "Ascended Heroes ETB", slug: "ascended-heroes-elite-trainer-box", price: 25990, stock: 2, availability: "preorder", releaseDate: "2027-01-30", images: [] }
 ];
-catalog.settings = { ...catalog.settings, seoTitle: "NS Card – Pokémon kártya webshop", seoGoogle: "abcDEF_123-x", instagram: "https://instagram.com/nscard", email: "info@nscard.hu",
+catalog.settings = { ...catalog.settings, seoTitle: "NS Card – Pokémon kártya webshop", seoGoogle: "abcDEF_123-x", instagram: "https://instagram.com/nscard", facebook: "", tiktok: "", youtube: "", discord: "", x: "", email: "info@nscard.hu",
   categories: [{ value: "booster", label: "Booster Pack" }, { value: "tinek", label: "Tin", seoTitle: "Pokémon Tin dobozok", seoDesc: "Tin dobozok saját leírással." }, { value: "etb", label: "Elite Trainer Boxok" }, { value: "ures", label: "Üres" }],
   posts: [{ slug: "elso-cikk", title: "Első cikk", date: "2026-11-01", excerpt: "Rövid kivonat.", body: "Szöveg\n\n[[termek:33]]", published: true }] };
 

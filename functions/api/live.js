@@ -3,6 +3,7 @@ import { json } from "../../lib/core.js";
 import { getDb, soldSince, ratingSummary } from "../../lib/db.js";
 import { mailReady } from "../../lib/mail.js";
 import { scheduleBackup } from "../../lib/backup.js";
+import { scheduleCartReminders } from "../../lib/carts.js";
 
 export async function onRequestGet(ctx) {
   const { request, env } = ctx;
@@ -11,6 +12,7 @@ export async function onRequestGet(ctx) {
   if (!DB) return json({ features, sold: {}, ratings: {} }, 200, { "Cache-Control": "public, max-age=60" });
   const since = new URL(request.url).searchParams.get("since") || "";
   scheduleBackup(ctx, DB, env, request);
+  scheduleCartReminders(ctx, DB, env, request);
   try {
     const [sold, ratings] = await Promise.all([soldSince(DB, since), ratingSummary(DB)]);
     return json({ features, sold, ratings, now: new Date().toISOString() }, 200, { "Cache-Control": "public, max-age=15" });

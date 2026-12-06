@@ -32,5 +32,9 @@
 /site.webmanifest
   Cache-Control: public, max-age=86400
 
+/admin.webmanifest
+  Cache-Control: public, max-age=86400
+  X-Robots-Tag: noindex
+
 /blog
   Cache-Control: public, max-age=0, must-revalidate

@@ -33,7 +33,7 @@ const catalog = {
     shopName: "NS Card", email: "bolt@example.com", payCard: true, payTransfer: true, payCod: true, codFee: 500,
     shipHome: true, shippingHome: 2500, shipLocker: true, shippingLocker: 1990, freeShippingFrom: 30000,
     coupons: [{ code: "NYAR10", type: "percent", value: 10, active: true, minOrder: 0 }],
-    stockSyncedAt: "", bankDetails: "Kedvezményezett: Teszt\nSzámlaszám: 11111111-22222222", vatRate: "AAM", invoiceAuto: true,
+    stockSyncedAt: "", bankDetails: "Kedvezményezett: Teszt\nSzámlaszám: 11111111-22222222", vatRate: "AAM", invoiceAuto: true, loyaltyMode: "coupon",
     categories: [{ value: "etb", label: "Elite Trainer Boxok" }],
     posts: [{ slug: "elso", title: "Első", date: "2026-11-20", body: "## Szia", published: true }]
   },

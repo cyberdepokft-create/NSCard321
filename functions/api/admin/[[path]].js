@@ -20,6 +20,12 @@
  * GET    export                            MINDEN egy JSON-ban: katalógus + adatbázis + levélsablonok
  * …      mail/…                            levelezés (lib/mailbox.js): folders, list, message, attachment, flag, move, send, settings, contact(s)
  * GET    coupons  ·  DELETE coupons/CODE   hűségkuponok
+ * GET    costs  ·  PUT costs {costs:{id:ár}}   beszerzési árak (csak az adatbázisban)
+ * GET    report?from=&to=                  haszon kimutatás, havi bontás, készlet előrejelzés
+ * GET    carts                             elhagyott kosarak: statisztika és lista
+ * GET    customers?q=  ·  POST points {email, delta, reason}   vásárlói fiókok és hűségpontok
+ * GET    push  ·  POST push/send {title, body, url, image, topic, test, campaign}  ·  POST|DELETE push/device   push értesítések
+ * GET    tcg/sets  ·  tcg/search?q=&lang=  ·  tcg/card?id=&lang=   single kártya adatok (TCGdex) és javasolt ár
  * GET    github                            a bolt repója (a szerver GITHUB_TOKEN-jével)
  * GET|PUT github/contents/PATH             katalógus és képek olvasása/írása – csak a katalógus mappájában
  */
@@ -36,6 +42,11 @@ import { exportAll, runBackup, metaGet, budapestNow } from "../../../lib/backup.
 import { issueLoyalty } from "../../../lib/extras.js";
 import { handleMail, mailSettings } from "../../../lib/mailbox.js";
 import { pingIndexNow } from "../../../lib/seo.js";
+import { costMap, saveCosts, buildReport } from "../../../lib/report.js";
+import { cartStats } from "../../../lib/carts.js";
+import { pointsOf, awardOrderPoints, addPoints, takePoints, getCustomer } from "../../../lib/account.js";
+import { pushStats, sendCampaign, subscribe as pushSubscribe, unsubscribe as pushUnsubscribe, cleanMessage, vapidKeys } from "../../../lib/push.js";
+import { tcgSets, tcgSearch, tcgCard, eurHuf } from "../../../lib/tcg.js";
 
 const csvCell = v => { const s = String(v ?? ""); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const csv = (rows, name) => new Response("﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n"), {
@@ -246,7 +257,7 @@ export async function onRequest({ request, env, params }) {
       const d = o.data, c = d.customer || {};
       rows.push([o.id, huDate(o.createdAt), o.statusLabel, o.paid ? "igen" : "nem", d.payLabel, d.methodLabel, o.name, o.email, o.phone,
         d.method === "locker" ? c.locker : d.method === "home" ? `${c.zip} ${c.city}, ${c.address}` : "személyes",
-        (d.lines || []).map(l => `${l.qty}× ${l.name}`).join(" | "), d.subtotal, (d.discount || 0) + (d.packDiscount || 0) + (d.bulkDiscount || 0), d.shipping, d.cod, d.total, o.invoice, o.tracking]);
+        (d.lines || []).map(l => `${l.qty}× ${l.name}`).join(" | "), d.subtotal, (d.discount || 0) + (d.packDiscount || 0) + (d.bulkDiscount || 0) + (d.pointsDiscount || 0), d.shipping, d.cod, d.total, o.invoice, o.tracking]);
     }
     return csv(rows, `nscard-rendelesek-${nowIso().slice(0, 10)}.csv`);
   }
@@ -277,13 +288,18 @@ export async function onRequest({ request, env, params }) {
       if (b.status && STATUS[b.status] && b.status !== o.status) {
         await setStatus(DB, o, b.status, "admin");
         if (b.status === "paid") becamePaid = true;
-        /* hűségkupon: az első feladáskor/teljesítéskor jár, és abban a levélben megy ki, amelyik elsőként elmegy */
+        /* hűség: pontok (alapból) vagy egyszeri kupon – az első feladáskor/teljesítéskor jár, és abban a levélben megy ki, amelyik elsőként elmegy */
         let loyalty = null;
         if (["shipped", "done"].includes(b.status)) {
-          loyalty = await issueLoyalty(DB, s, o).catch(() => null);
-          if (loyalty && !o.data.loyalty) { o.data.loyalty = { code: loyalty.code, at: nowIso() }; await saveOrder(DB, o); }
+          if (pointsOf(s).on) {
+            const n = await awardOrderPoints(DB, s, o).catch(() => 0);
+            if (n) { await saveOrder(DB, o); loyalty = { points: n, balance: (await getCustomer(DB, o.email))?.points, base }; }
+          } else if (pointsOf(s).mode === "coupon") {
+            loyalty = await issueLoyalty(DB, s, o).catch(() => null);
+            if (loyalty && !o.data.loyalty) { o.data.loyalty = { code: loyalty.code, at: nowIso() }; await saveOrder(DB, o); }
+          }
         }
-        const lc = loyalty && !o.data.loyalty?.mailed ? loyalty : null;
+        const lc = loyalty?.points ? loyalty : loyalty && !o.data.loyalty?.mailed ? loyalty : null;
         if (b.notify !== false) {
           if (b.status === "shipped") mails.push({ ...shippedEmail(s, base, o, lc), loyalty: !!lc });
           else if (["cancelled", "done", "packed", "paid"].includes(b.status)) mails.push({ ...statusEmail(s, base, o, STATUS[b.status], b.status === "done" ? lc : null), loyalty: b.status === "done" && !!lc });
@@ -350,6 +366,86 @@ export async function onRequest({ request, env, params }) {
       reviews: (reviews || []).map(r => ({ id: r.id, productId: r.product_id, name: r.name, rating: r.rating, title: r.title || "", body: r.body || "", email: r.email || "", orderId: r.order_id || "", verified: !!r.verified, status: r.status, createdAt: r.created_at, reply: r.reply || "" })),
       mail: mailReady(env)
     });
+  }
+
+  /* ---------- beszerzési árak és kimutatás ---------- */
+  if (head === "costs" && method === "GET") return json({ costs: await costMap(DB) });
+  if (head === "costs" && method === "PUT") {
+    const b = await readJson(request, 400000) || {};
+    const n = await saveCosts(DB, b.costs || {});
+    return json({ ok: true, saved: n, costs: await costMap(DB) });
+  }
+  if (head === "report" && method === "GET") {
+    const to = /^\d{4}-\d{2}-\d{2}/.test(u.searchParams.get("to") || "") ? new Date(u.searchParams.get("to")).toISOString() : nowIso();
+    const from = /^\d{4}-\d{2}-\d{2}/.test(u.searchParams.get("from") || "") ? new Date(u.searchParams.get("from")).toISOString() : new Date(Date.now() - 30 * 86400000).toISOString();
+    const fresh = await loadCatalog(request, env, { fresh: true }).catch(() => catalog);
+    return json(await buildReport(DB, fresh, { from, to, vat: s.vatRate }));
+  }
+
+  /* ---------- elhagyott kosarak ---------- */
+  if (head === "carts" && method === "GET") return json(await cartStats(DB));
+
+  /* ---------- vásárlók és pontok ---------- */
+  if (head === "customers" && method === "GET") {
+    const q = clean(u.searchParams.get("q"), 80).toLowerCase();
+    const where = q ? "WHERE c.email LIKE ? OR c.name LIKE ?" : "";
+    const args = q ? [`%${q}%`, `%${q}%`] : [];
+    const { results } = await DB.prepare(`SELECT c.email, c.name, c.phone, c.points, c.created_at, c.last_login,
+      (SELECT COUNT(*) FROM orders o WHERE o.email = c.email AND o.status NOT IN ('cancelled','pending_payment')) AS orders,
+      (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.email = c.email AND o.status NOT IN ('cancelled','pending_payment')) AS spent
+      FROM customers c ${where} ORDER BY COALESCE(c.last_login, c.created_at) DESC LIMIT 200`).bind(...args).all();
+    const tot = await DB.prepare("SELECT COUNT(*) AS n, SUM(last_login IS NOT NULL) AS accounts, COALESCE(SUM(points), 0) AS points FROM customers").first();
+    return json({
+      customers: (results || []).map(r => ({ email: r.email, name: r.name || "", phone: r.phone || "", points: Number(r.points) || 0, createdAt: r.created_at, lastLogin: r.last_login || "", orders: Number(r.orders) || 0, spent: Number(r.spent) || 0 })),
+      totals: { customers: Number(tot?.n) || 0, accounts: Number(tot?.accounts) || 0, points: Number(tot?.points) || 0 }
+    });
+  }
+  if (head === "points" && method === "POST") {
+    const b = await readJson(request, 2000) || {};
+    const email = String(b.email || "").trim().toLowerCase();
+    const delta = Math.round(Number(b.delta) || 0);
+    if (!validEmail(email) || !delta || Math.abs(delta) > 1000000) return json({ error: "Adj meg e-mail címet és pontszámot." }, 400);
+    const reason = clean(b.reason, 100) || (delta > 0 ? "Jóváírás (bolt)" : "Levonás (bolt)");
+    if (delta > 0) await addPoints(DB, email, delta, reason);
+    else await takePoints(DB, email, -delta, reason);
+    return json({ ok: true, customer: await getCustomer(DB, email) });
+  }
+
+  /* ---------- push értesítések ---------- */
+  if (head === "push" && !id && method === "GET") {
+    const k = await vapidKeys(DB, env);
+    return json({ ...(await pushStats(DB)), publicKey: k.publicKey });
+  }
+  if (head === "push" && id === "device") {
+    const b = await readJson(request, 6000) || {};
+    if (method === "POST") {
+      const r = await pushSubscribe(DB, b.subscription, { topics: ["orders"], admin: true, label: b.label || "admin" });
+      return r.ok ? json({ ok: true, stats: await pushStats(DB) }) : json(r, 400);
+    }
+    if (method === "DELETE") { await pushUnsubscribe(DB, b.endpoint, { scope: "admin" }); return json({ ok: true, stats: await pushStats(DB) }); }
+  }
+  if (head === "push" && id === "send" && method === "POST") {
+    const b = await readJson(request, 6000) || {};
+    const message = cleanMessage(b, base);
+    if (!message.title || !message.body) return json({ error: "Adj meg címet és szöveget." }, 400);
+    const topic = b.topic === "sales" ? "sales" : "drops";
+    const campaign = String(b.campaign || "").replace(/[^\w-]/g, "").slice(0, 40) || (await sha256Hex(`${message.title}|${message.body}|${message.url}|${Date.now()}`)).slice(0, 24);
+    const r = await sendCampaign(DB, env, s, { campaign, message, topic, test: !!b.test });
+    return r.error ? json(r, 400) : json({ ok: true, campaign, ...r });
+  }
+
+  /* ---------- single kártyák (TCGdex) ---------- */
+  if (head === "tcg" && method === "GET") {
+    try {
+      const lang = u.searchParams.get("lang") || "en";
+      if (id === "sets") return json({ sets: await tcgSets(DB, lang) });
+      if (id === "search") return json(await tcgSearch(DB, u.searchParams.get("q") || "", lang));
+      if (id === "card") {
+        const card = await tcgCard(DB, u.searchParams.get("id") || "", lang);
+        if (!card) return json({ error: "Nincs ilyen kártya." }, 404);
+        return json({ card, fx: await eurHuf(DB, s) });
+      }
+    } catch (e) { return json({ error: e.message || "A kártya adatbázis most nem érhető el." }, 502); }
   }
 
   if (head === "subscribers.csv" && method === "GET") {
