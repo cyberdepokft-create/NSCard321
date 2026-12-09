@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-09T16:26:13.609Z",
+  "updatedAt": "2026-12-09T16:26:28.969Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -612,7 +612,7 @@
       "name": "Surging Sparks Booster",
       "set": "Surging Sparks",
       "line": "",
-      "description": "1db Surging Sparks Booster",
+      "description": "1db Surging Sparks Booster Csomag (csomagonként 10 kártya)",
       "price": 3490,
       "oldPrice": null,
       "stock": 28,
