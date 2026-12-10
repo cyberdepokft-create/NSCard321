@@ -1207,10 +1207,18 @@ html[data-fx]:not([data-fx~="glow"]) .cat-card::after { display: none; }
 .verified { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 700; color: var(--clover); }
 .verified svg { width: 14px; height: 14px; }
 .rev-form { margin-top: 16px; display: grid; gap: 14px; }
-.star-pick { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
-.star-pick label { cursor: pointer; font-size: 30px; line-height: 1; color: color-mix(in srgb, var(--paper) 25%, transparent); transition: color .15s, transform .15s; }
-.star-pick input { position: absolute; opacity: 0; pointer-events: none; }
-.star-pick label:hover, .star-pick label:hover ~ label, .star-pick input:checked ~ span, .star-pick label:has(input:checked), .star-pick label:has(input:checked) ~ label { color: var(--gold); }
+/* csillagválasztó: balról jobbra 1–5; a kiválasztott és az előtte lévő csillagok világítanak (egérrel rámutatva is) */
+.star-pick { display: inline-flex; align-items: center; gap: 4px; }
+.star-pick label { position: relative; cursor: pointer; font-size: 30px; line-height: 1; padding: 2px; color: color-mix(in srgb, var(--paper) 25%, transparent); transition: color .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.star-pick input { position: absolute; inset: 0; opacity: 0; margin: 0; pointer-events: none; }
+.star-pick:has(input:checked) label { color: var(--gold); }
+.star-pick label:has(input:checked) ~ label { color: color-mix(in srgb, var(--paper) 25%, transparent); }
+@media (hover: hover) {
+  .star-pick.star-pick:hover label { color: var(--gold); }
+  .star-pick.star-pick:hover label:hover ~ label { color: color-mix(in srgb, var(--paper) 25%, transparent); }
+  .star-pick label:hover { transform: scale(1.12); }
+}
+.star-val { margin-left: 8px; font-weight: 800; color: var(--gold); font-size: .95rem; }
 .star-pick label:has(input:focus-visible) { outline: 2px solid var(--spark); outline-offset: 2px; border-radius: 6px; }
 .form-msg { margin: 0; color: color-mix(in srgb, var(--danger) 45%, var(--paper)); font-size: .9rem; }
 .form-msg:empty { display: none; }

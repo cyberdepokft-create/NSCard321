@@ -2456,7 +2456,7 @@
           ${r.title ? `<h3>${esc(r.title)}</h3>` : ""}<p>${esc(r.body)}</p>${r.reply ? `<div class="rev-reply"><b>NS Card:</b> ${esc(r.reply)}</div>` : ""}</article>`).join("") : `<p class="muted">${esc(t("rev.empty"))}</p>`}</div>
       </div>
       <form class="panel rev-form" data-rev-form ${revState.open ? "" : "hidden"} novalidate>
-        <div class="field"><span class="label" id="rf-r">Értékelés</span><div class="star-pick" role="radiogroup" aria-labelledby="rf-r">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="rating" value="${n}"><span aria-hidden="true">★</span><span class="sr-only">${n} csillag</span></label>`).join("")}</div></div>
+        <div class="field"><span class="label" id="rf-r">Értékelés</span><div class="star-pick" role="radiogroup" aria-labelledby="rf-r">${[1, 2, 3, 4, 5].map(n => `<label title="${n} csillag"><input type="radio" name="rating" value="${n}"><span aria-hidden="true">★</span><span class="sr-only">${n} csillag</span></label>`).join("")}<span class="star-val" data-star-val aria-hidden="true"></span></div></div>
         <div class="form-grid">
           <div class="field"><label for="rf-name">Neved (megjelenik)</label><input class="input" id="rf-name" name="name" maxlength="60" autocomplete="given-name" required></div>
           <div class="field"><label for="rf-title">Cím (nem kötelező)</label><input class="input" id="rf-title" name="title" maxlength="100"></div>
@@ -2469,6 +2469,12 @@
         <button class="btn btn-primary" type="submit">Vélemény elküldése</button>
       </form>`;
     const f = $("[data-rev-form]", box);
+    f.addEventListener("change", e => {
+      if (e.target.name !== "rating") return;
+      const v = $("[data-star-val]", f);
+      if (v) v.textContent = `${e.target.value} / 5`;
+      $("[data-rev-msg]", f).textContent = "";
+    });
     f.addEventListener("submit", async e => {
       e.preventDefault();
       const msg = $("[data-rev-msg]", f);
