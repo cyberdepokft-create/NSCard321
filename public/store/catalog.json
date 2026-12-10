@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-09T16:27:00.298Z",
+  "updatedAt": "2026-12-10T18:01:45.177Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -42,8 +42,8 @@
     "regNumber": "63126109",
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
-    "bankDetails": "",
-    "stockSyncedAt": "2026-12-09T16:26:53.119Z",
+    "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
+    "stockSyncedAt": "2026-12-10T18:01:38.782Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -526,7 +526,7 @@
       "description": "1db Destined Rivals booster csomag (csomagonként 10 kártya)",
       "price": 3490,
       "oldPrice": null,
-      "stock": 33,
+      "stock": 32,
       "availability": "in_stock",
       "badge": "",
       "flags": [
@@ -586,7 +586,7 @@
       "description": "1db Scarlet & Violet Booster Csomag (csomagonként 10 kártya)",
       "price": 3100,
       "oldPrice": null,
-      "stock": 29,
+      "stock": 25,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
@@ -615,7 +615,7 @@
       "description": "1db Surging Sparks Booster Csomag (csomagonként 10 kártya)",
       "price": 3490,
       "oldPrice": null,
-      "stock": 28,
+      "stock": 26,
       "availability": "in_stock",
       "badge": "",
       "flags": [
