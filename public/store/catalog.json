@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-11T12:00:34.714Z",
+  "updatedAt": "2026-12-11T12:00:41.381Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -367,14 +367,14 @@
     "releases": [],
     "texts": {},
     "theme": {
-      "preset": "sarkanytuz",
+      "preset": "jegvihar",
       "colors": {
-        "bg": "#061230",
-        "surface": "#0b1a44",
-        "primary": "#ff7a1f",
-        "accent": "#ffd23f",
-        "secondary": "#45aaff",
-        "text": "#f2f5ff"
+        "bg": "#03141d",
+        "surface": "#08283a",
+        "primary": "#2fd3ff",
+        "accent": "#e9fbff",
+        "secondary": "#7cf3c8",
+        "text": "#eef9ff"
       },
       "fontDisplay": "archivo",
       "fontBody": "dmsans",
