@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-14T10:32:03.718Z",
+  "updatedAt": "2026-12-14T10:41:13.235Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -502,8 +502,7 @@
         "home"
       ],
       "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@67ae2587ec47a78d02200c3e1ff93fdefc6f926d/public/store/images/32-mx3yp7jb-q2tu8h.png",
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@cee3842416c1b87989419f39de773b8340e46b43/public/store/images/32-mxn4v49n-xhkfh4.png"
+        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@67ae2587ec47a78d02200c3e1ff93fdefc6f926d/public/store/images/32-mx3yp7jb-q2tu8h.png"
       ],
       "hidden": false,
       "releaseDate": "",
