@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-11T12:00:53.258Z",
+  "updatedAt": "2026-12-14T10:32:03.718Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-11T11:59:58.122Z",
+    "stockSyncedAt": "2026-12-14T10:31:50.914Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -502,7 +502,8 @@
         "home"
       ],
       "images": [
-        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@67ae2587ec47a78d02200c3e1ff93fdefc6f926d/public/store/images/32-mx3yp7jb-q2tu8h.png"
+        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@67ae2587ec47a78d02200c3e1ff93fdefc6f926d/public/store/images/32-mx3yp7jb-q2tu8h.png",
+        "https://cdn.jsdelivr.net/gh/cyberdepokft-create/NSCard321@cee3842416c1b87989419f39de773b8340e46b43/public/store/images/32-mxn4v49n-xhkfh4.png"
       ],
       "hidden": false,
       "releaseDate": "",
@@ -646,7 +647,7 @@
       "description": "1db Perfect Order Booster Csomag (csomagonként 10 kártya)",
       "price": 1990,
       "oldPrice": null,
-      "stock": 34,
+      "stock": 33,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
