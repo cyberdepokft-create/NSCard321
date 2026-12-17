@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-17T20:31:17.931Z",
+  "updatedAt": "2026-12-17T20:31:39.173Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -374,7 +374,7 @@
         "primary": "#8f2432",
         "accent": "#f2d24a",
         "secondary": "#8f2432",
-        "text": "#fffbeb"
+        "text": "#fde68a"
       },
       "fontDisplay": "archivo",
       "fontBody": "dmsans",
