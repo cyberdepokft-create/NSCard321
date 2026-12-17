@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-17T20:27:26.519Z",
+  "updatedAt": "2026-12-17T20:27:49.516Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -370,7 +370,7 @@
       "preset": "custom",
       "colors": {
         "bg": "#8f2432",
-        "surface": "#ffffff",
+        "surface": "#f73182",
         "primary": "#b91c1c",
         "accent": "#d97706",
         "secondary": "#15803d",
