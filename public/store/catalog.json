@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-17T20:32:04.788Z",
+  "updatedAt": "2026-12-17T20:32:13.195Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -376,7 +376,7 @@
         "secondary": "#8f2432",
         "text": "#fde68a"
       },
-      "fontDisplay": "archivo",
+      "fontDisplay": "lora",
       "fontBody": "fira",
       "displayScale": 100,
       "radius": "rounded",
