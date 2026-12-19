@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:44:00.552Z",
+  "updatedAt": "2026-12-19T16:44:43.921Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -590,7 +590,7 @@
       "description": "1db Mega Evolution Booster Csomag (csomagonként 10 kártya)",
       "price": 3260,
       "oldPrice": null,
-      "stock": 35,
+      "stock": 30,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
