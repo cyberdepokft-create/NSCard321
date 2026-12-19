@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:45:12.580Z",
+  "updatedAt": "2026-12-19T16:45:19.447Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -708,7 +708,7 @@
       "description": "1db Pitch Black Booster Pack Csomag (csomagonként 10 kártya)",
       "price": 2290,
       "oldPrice": null,
-      "stock": 31,
+      "stock": 26,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
