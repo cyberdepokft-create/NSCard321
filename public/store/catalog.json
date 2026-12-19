@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:50:30.879Z",
+  "updatedAt": "2026-12-19T16:50:41.882Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -613,7 +613,7 @@
     {
       "id": 29,
       "category": "booster",
-      "name": "Scarlet & Violet Booster",
+      "name": "Pokémon TCG: Scarlet & Violet Booster",
       "set": "Scarlet & Violet",
       "line": "",
       "description": "1db Scarlet & Violet Booster Csomag (csomagonként 10 kártya)",
