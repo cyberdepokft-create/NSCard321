@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:50:10.878Z",
+  "updatedAt": "2026-12-19T16:50:20.317Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -553,7 +553,7 @@
     {
       "id": 31,
       "category": "booster",
-      "name": "Destined Rivals Booster",
+      "name": "Pokémon TCG: Destined Rivals Booster",
       "set": "Destined Rivals",
       "line": "",
       "description": "1db Destined Rivals booster csomag (csomagonként 10 kártya)",
