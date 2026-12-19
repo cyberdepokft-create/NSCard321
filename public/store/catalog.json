@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:51:06.462Z",
+  "updatedAt": "2026-12-19T16:51:17.742Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-19T16:50:10.602Z",
+    "stockSyncedAt": "2026-12-19T16:51:10.837Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -702,7 +702,7 @@
     {
       "id": 26,
       "category": "booster",
-      "name": "Pitch Black Booster",
+      "name": "Pokémon TCG: Pitch Black Booster",
       "set": "Pitch Black",
       "line": "",
       "description": "1db Pitch Black Booster Pack Csomag (csomagonként 10 kártya)",
