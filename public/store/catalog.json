@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T12:18:10.987Z",
+  "updatedAt": "2026-12-19T16:09:34.695Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-19T12:18:07.955Z",
+    "stockSyncedAt": "2026-12-19T16:09:17.213Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -552,7 +552,7 @@
     {
       "id": 30,
       "category": "booster",
-      "name": "Mega Evolutin Booster",
+      "name": "Mega Evolution Booster",
       "set": "Mega Evolution",
       "line": "",
       "description": "1db Mega Evolution Booster Csomag (csomagonként 10 kártya)",
