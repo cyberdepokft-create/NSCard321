@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:51:17.742Z",
+  "updatedAt": "2026-12-19T16:51:26.900Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -731,7 +731,7 @@
     {
       "id": 25,
       "category": "booster",
-      "name": "Twilight Masquerade Booster",
+      "name": "Pokémon TCG: Twilight Masquerade Booster",
       "set": "Twilight Masquerade Booster",
       "line": "",
       "description": "1db Twilight Masquerade Booster Pack",
