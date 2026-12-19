@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:51:26.900Z",
+  "updatedAt": "2026-12-19T17:55:32.988Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-19T16:51:10.837Z",
+    "stockSyncedAt": "2026-12-19T17:55:13.131Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -101,8 +101,8 @@
         "seoDesc": ""
       },
       {
-        "value": "etb",
-        "label": "Elite Trainer Boxok",
+        "value": "collections",
+        "label": "Kollekciók",
         "hidden": false,
         "color": "",
         "image": "",
@@ -111,8 +111,8 @@
         "seoDesc": ""
       },
       {
-        "value": "collections",
-        "label": "Kollekciók",
+        "value": "etb",
+        "label": "Elite Trainer Boxok",
         "hidden": false,
         "color": "",
         "image": "",
@@ -619,7 +619,7 @@
       "description": "1db Scarlet & Violet Booster Csomag (csomagonként 10 kártya)",
       "price": 3100,
       "oldPrice": null,
-      "stock": 19,
+      "stock": 14,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
@@ -648,7 +648,7 @@
       "description": "1db Surging Sparks Booster Csomag (csomagonként 10 kártya)",
       "price": 3490,
       "oldPrice": null,
-      "stock": 20,
+      "stock": 15,
       "availability": "in_stock",
       "badge": "",
       "flags": [
@@ -708,7 +708,7 @@
       "description": "1db Pitch Black Booster Pack Csomag (csomagonként 10 kártya)",
       "price": 2290,
       "oldPrice": null,
-      "stock": 26,
+      "stock": 25,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
