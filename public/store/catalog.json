@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:44:53.162Z",
+  "updatedAt": "2026-12-19T16:44:58.142Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -619,7 +619,7 @@
       "description": "1db Scarlet & Violet Booster Csomag (csomagonként 10 kártya)",
       "price": 3100,
       "oldPrice": null,
-      "stock": 24,
+      "stock": 19,
       "availability": "in_stock",
       "badge": "",
       "flags": [],
