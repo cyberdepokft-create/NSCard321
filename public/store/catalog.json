@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:44:43.921Z",
+  "updatedAt": "2026-12-19T16:44:53.162Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -559,7 +559,7 @@
       "description": "1db Destined Rivals booster csomag (csomagonként 10 kártya)",
       "price": 3490,
       "oldPrice": null,
-      "stock": 31,
+      "stock": 26,
       "availability": "in_stock",
       "badge": "",
       "flags": [
