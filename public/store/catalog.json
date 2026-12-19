@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:50:20.317Z",
+  "updatedAt": "2026-12-19T16:50:30.879Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -584,7 +584,7 @@
     {
       "id": 30,
       "category": "booster",
-      "name": "Mega Evolution Booster",
+      "name": "Pokémon TCG: Mega Evolution Booster",
       "set": "Mega Evolution",
       "line": "",
       "description": "1db Mega Evolution Booster Csomag (csomagonként 10 kártya)",
