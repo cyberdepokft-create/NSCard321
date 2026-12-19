@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T17:55:41.576Z",
+  "updatedAt": "2026-12-19T17:55:46.449Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -101,8 +101,8 @@
         "seoDesc": ""
       },
       {
-        "value": "display",
-        "label": "Displayek",
+        "value": "collections",
+        "label": "Kollekciók",
         "hidden": false,
         "color": "",
         "image": "",
@@ -111,8 +111,8 @@
         "seoDesc": ""
       },
       {
-        "value": "collections",
-        "label": "Kollekciók",
+        "value": "display",
+        "label": "Displayek",
         "hidden": false,
         "color": "",
         "image": "",
