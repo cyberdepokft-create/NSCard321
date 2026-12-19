@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T17:55:46.449Z",
+  "updatedAt": "2026-12-19T17:55:53.592Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -91,8 +91,8 @@
         "seoDesc": ""
       },
       {
-        "value": "etb",
-        "label": "Elite Trainer Boxok",
+        "value": "collections",
+        "label": "Kollekciók",
         "hidden": false,
         "color": "",
         "image": "",
@@ -101,8 +101,8 @@
         "seoDesc": ""
       },
       {
-        "value": "collections",
-        "label": "Kollekciók",
+        "value": "etb",
+        "label": "Elite Trainer Boxok",
         "hidden": false,
         "color": "",
         "image": "",
