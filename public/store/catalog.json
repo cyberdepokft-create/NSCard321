@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:50:52.824Z",
+  "updatedAt": "2026-12-19T16:51:06.462Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -673,7 +673,7 @@
     {
       "id": 27,
       "category": "booster",
-      "name": "Perfect Order Booster",
+      "name": "Pokémon TCG: Perfect Order Booster",
       "set": "Perfect Order",
       "line": "",
       "description": "1db Perfect Order Booster Csomag (csomagonként 10 kártya)",
