@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-19T16:50:41.882Z",
+  "updatedAt": "2026-12-19T16:50:52.824Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -642,7 +642,7 @@
     {
       "id": 28,
       "category": "booster",
-      "name": "Surging Sparks Booster",
+      "name": "Pokémon TCG: Surging Sparks Booster",
       "set": "Surging Sparks",
       "line": "",
       "description": "1db Surging Sparks Booster Csomag (csomagonként 10 kártya)",
