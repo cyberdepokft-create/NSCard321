@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T11:06:48.639Z",
+  "updatedAt": "2026-12-22T11:12:35.116Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -32,8 +32,8 @@
     "pickupAddress": "Baracska ( Előre egyeztetett időpontban)",
     "freeShippingFrom": 45000,
     "payCard": true,
-    "payTransfer": true,
-    "payCod": true,
+    "payTransfer": false,
+    "payCod": false,
     "codFee": 890,
     "lowStock": 3,
     "companyName": "Markovics Norbert E.V.",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-22T11:06:03.852Z",
+    "stockSyncedAt": "2026-12-22T11:12:03.894Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
