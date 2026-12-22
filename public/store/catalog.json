@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T11:12:35.116Z",
+  "updatedAt": "2026-12-22T17:53:20.441Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -32,8 +32,8 @@
     "pickupAddress": "Baracska ( Előre egyeztetett időpontban)",
     "freeShippingFrom": 45000,
     "payCard": true,
-    "payTransfer": false,
-    "payCod": false,
+    "payTransfer": true,
+    "payCod": true,
     "codFee": 890,
     "lowStock": 3,
     "companyName": "Markovics Norbert E.V.",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-22T11:12:03.894Z",
+    "stockSyncedAt": "2026-12-22T17:52:48.521Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -464,7 +464,7 @@
       "description": "A csomag tartalma ( 6 db gyárilag lezárt TCG Booster )\n\n1x  Destined Rivals Booster Pack\n1x Surging Sparks Booster Pack\n1x Perfect Order Booster Pack\n1x Mega Evolution Booster Pack\n1x Scarlet & Violet Booster Pack\n1x Pitch Black Booster Pack\n\nIdeális választás, ha többféle kiadást vadászol",
       "price": 16490,
       "oldPrice": 17620,
-      "stock": 5,
+      "stock": 4,
       "availability": "in_stock",
       "badge": "",
       "flags": [
@@ -496,7 +496,7 @@
       "description": "2 db Prismatic Evolutions booster csomag (csomagonként 10 kártya)\n 1 db csillogó Eevee érme (8 lehetséges változat egyikében)\n 1 db gyűjtői art kártya (a dobozon látható Pokémon grafikájával)\n 1 db fém tárolódoboz (8 különböző Eevee evolúciós dizájn egyikével: Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon, Glaceon vagy Sylveon)",
       "price": 10990,
       "oldPrice": 11990,
-      "stock": 8,
+      "stock": 7,
       "availability": "in_stock",
       "badge": "",
       "flags": [
@@ -559,7 +559,7 @@
       "description": "1db Destined Rivals booster csomag (csomagonként 10 kártya)",
       "price": 3490,
       "oldPrice": null,
-      "stock": 23,
+      "stock": 22,
       "availability": "in_stock",
       "badge": "",
       "flags": [
