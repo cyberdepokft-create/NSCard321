@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-12-22T17:53:20.441Z",
+  "updatedAt": "2026-12-22T18:39:46.609Z",
   "updatedBy": "NSadmin",
   "settings": {
     "shopName": "NS Card",
@@ -43,7 +43,7 @@
     "dispatchCutoff": 16,
     "deliveryText": "1–3 munkanap",
     "bankDetails": "Kedvezményezett: Markovics Norbert EV.\nBank: Revolut Bank UAB\nSzámlaszám:",
-    "stockSyncedAt": "2026-12-22T17:52:48.521Z",
+    "stockSyncedAt": "2026-12-22T18:39:01.061Z",
     "lockerMap": true,
     "vatRate": "AAM",
     "invoiceAuto": true,
@@ -545,7 +545,7 @@
       "rarity": "",
       "grade": "",
       "ean": "",
-      "maxPerOrder": 1,
+      "maxPerOrder": 0,
       "slug": "",
       "seoTitle": "",
       "seoDesc": ""
